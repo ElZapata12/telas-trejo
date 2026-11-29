@@ -2,6 +2,7 @@ from django.db import transaction
 from rest_framework import filters, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from .notificaciones import notificar, notificar_stock
 
 from .models import Cliente, Pago, Pedido, Tela
 from .serializers import (
@@ -25,6 +26,13 @@ class TelaViewSet(
     queryset = Tela.objects.order_by("nombre")
     serializer_class = TelaSerializer
     http_method_names = ["get", "patch", "head", "options"]
+
+
+
+
+    def perform_update(self, serializer):
+       tela = serializer.save()
+       notificar_stock(tela)
 
 
 class ClienteViewSet(
@@ -65,6 +73,10 @@ class PedidoViewSet(
         entrada = VentaSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         pedido = entrada.save()
+        notificar("pedido_creado", {"folio": pedido.folio, "cliente": pedido.cliente.nombre, "total":float(pedido.total)})
+        for detalle in pedido.detalles.all():
+            notificar_stock(detalle.tela)
+        
         return self.responder(pedido.id, status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])
@@ -96,6 +108,9 @@ class PedidoViewSet(
             pedido.estatus = "EN_TRANSITO"
             pedido.save()
 
+        for detalle in pedido.detalles.all():
+            notificar_stock(detalle.tela)
+
         return self.responder(pedido.id)
 
     @action(detail=True, methods=["post"])
@@ -116,6 +131,9 @@ class PedidoViewSet(
             pedido.estatus = "EXPIRADO"
             pedido.save()
 
+        for detalle in pedido.detalles.all():
+            notificar_stock(detalle.tela)
+
         return self.responder(pedido.id)
 
     @action(detail=True, methods=["post"])
@@ -127,3 +145,5 @@ class PedidoViewSet(
         pedido.estatus = "ENTREGADO"
         pedido.save()
         return self.responder(pedido.id)
+
+
