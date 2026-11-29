@@ -1,1 +1,54 @@
-<p>punto-venta works!</p>
+<div class="p-4 md:p-6 max-w-6xl mx-auto">
+    <h1 class="text-2xl font-bold mb-4"> Punto de Venta</h1>
+
+    @if (cargando()) {
+        <p class="text-sm text-gray-500">Cargando telas...</p>
+    }
+
+    @if (error()) {
+        <div class="p-3 mb-4 border border-red-300 bg-red-50 rounded">
+            <p class="text-sm text-red-700">  {{ error() }}</p>
+            <button type="button" (click)="cargar()" class="mt-2 px-3 py-1 border rounded text-sm">
+                Reintentar
+            </button>
+        </div>
+    }
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="md:col-span-2">
+            <h2 class="text-lg font-semibold mb-3">Catalogo</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    @for (t of telas(); track t.id) {
+                        <div class="border rounded-lg p-3 flex flex-col justify-between gap-2">
+                            {{ t.nombre }}, {{ t.precio_rollo }}, {{t.stock_disponible}}
+                            <button type="button" (click)="agregarRollo(t)" [disabled]="t.stock_disponible <= 0" class="mt-2 px-3 py-1 border rounded text-sm">
+                                Agregar Rollo
+                            </button>
+                        </div>
+                    }
+        </div>
+    </div>
+
+    <div class="border rounded-lg p-4 h-fit">
+        <h2 class="text-lg font-semibold mb-3"> Carritos </h2>
+        @for (id of carrito(); track id.tela) {
+            <div class="py-2 border-b flex items-center justify-between gap-2">
+                <span>({{ id.nombre}}, {{id.precio_rollo}}, {{id.rollos }})</span>
+                <button type="button" (click)="cambiarCantidad(id.tela, id.rollos + 1)" class="mt-2 px-3 py-1 border rounded text-sm justify-between">
+                    +
+                </button>
+                <button type="button" (click)="cambiarCantidad(id.tela, id.rollos - 1)" class="mt-2 px-3 py-1 border rounded text-sm  justify-between">
+                    -
+                </button>
+                <button type="button" (click)="quitarRollo(id.tela)" class="mt-2 px-3 py-1 border rounded text-sm">
+                    Quitar Rollo
+                </button>
+            </div>
+        }
+        <div class="pt-3 mt-2 flex justify-between font-bold">
+            <span>Total</span>
+            <span>${{ total() }}</span>
+            </div>
+        </div>
+    </div>
+</div>
