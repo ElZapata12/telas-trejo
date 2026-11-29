@@ -1,1 +1,127 @@
-<p>pedidos works!</p>
+<section class="p-4 md:p-6 space-y-6">
+    <h1 class="text-2xl font-bold text-slate-800">Pedidos y Apartados</h1>
+
+    @if (error()) {
+    <div class="rounded border border-red-300 bg-red-50 p-3 text-red-700">
+        {{ error() }}
+    </div>
+    }
+
+    <div class="flex gap-2">
+        <input #caja type="search" placeholder="Buscar por folio, teléfono o cliente" (keyup.enter)="buscar(caja.value)"
+            class="w-full max-w-md rounded border border-slate-300 px-3 py-2" />
+        <button type="button" (click)="buscar(caja.value)"
+            class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">Buscar</button>
+    </div>
+    @if (cargando()) {
+    <p class="text-slate-500">Cargando pedidos…</p>
+    } @else {
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div class="rounded-lg bg-white p-4 shadow">
+            <p class="text-sm text-slate-500">Liquidados</p>
+            <p class="text-2xl font-bold">{{ liquidados() }}</p>
+        </div>
+        <div class="rounded-lg bg-white p-4 shadow">
+            <p class="text-sm text-slate-500">Apartados vigentes</p>
+            <p class="text-2xl font-bold">{{ apartadosVigentes() }}</p>
+        </div>
+        <div class="rounded-lg bg-white p-4 shadow">
+            <p class="text-sm text-slate-500">Expirados</p>
+            <p class="text-2xl font-bold">{{ expirados() }}</p>
+        </div>
+        <div class="rounded-lg bg-white p-4 shadow">
+            <p class="text-sm text-slate-500">Saldo por liquidar</p>
+            <p class="text-2xl font-bold">{{ saldoPorLiquidar() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+        </div>
+    </div>
+    <div class="overflow-x-auto rounded-lg bg-white shadow">
+        <table class="min-w-full text-sm">
+            <thead class="bg-slate-100 text-left text-slate-600">
+                <tr>
+                    <th class="px-4 py-2">Folio</th>
+                    <th class="px-4 py-2">Cliente</th>
+                    <th class="px-4 py-2">Estado</th>
+                    <th class="px-4 py-2 text-right">Total</th>
+                    <th class="px-4 py-2 text-right">Saldo</th>
+                    <th class="px-4 py-2">Estatus</th>
+                    <th class="px-4 py-2">Vigencia</th>
+                    <th class="px-4 py-2">Envío</th>
+                    <th class="px-4 py-2">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (p of pedidos(); track p.id) {
+                <tr class="border-t">
+                    <td class="px-4 py-2 font-mono font-medium whitespace-nowrap">{{ p.folio }}</td>
+                    <td class="px-4 py-2">
+                        <p class="font-medium">{{ p.cliente.nombre }}</p>
+                        <p class="text-xs text-slate-500">{{ p.cliente.telefono }}</p>
+                    </td>
+                    <td class="px-4 py-2">{{ p.cliente.estado }}</td>
+                    <td class="px-4 py-2 text-right">{{ p.total | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</td>
+                    <td class="px-4 py-2 text-right">{{ p.saldo | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</td>
+                    <td class="px-4 py-2">
+                        <span class="rounded-full px-2 py-1 text-xs font-semibold whitespace-nowrap"
+                            [class]="estatus[p.estatus].clase">
+                            {{ estatus[p.estatus].texto }}
+                        </span>
+                    </td>
+                    <td class="px-4 py-2 whitespace-nowrap">
+                        @if (p.estatus === 'APARTADO' && p.dias_restantes !== null) {
+                        @if (p.vencido) {
+                        <span class="font-semibold text-red-600">Vencido</span>
+                        } @else {
+                        <span class="inline-flex items-center gap-2">
+                            <span class="h-3 w-3 rounded-full" [class]="colorSemaforo(p.dias_restantes)"></span>
+                            {{ p.dias_restantes }} días
+                        </span>
+                        }
+                        } @else {
+                        <span class="text-slate-400">—</span>
+                        }
+                    </td>
+                    <td class="px-4 py-2">{{ envios[p.metodo_envio] }}</td>
+                                  <td class="px-4 py-2">
+                @if (p.estatus === 'APARTADO' && !p.vencido) {
+                  <div class="flex gap-2">
+                    <select #metodo class="rounded border border-slate-300 px-2 py-1">
+                      <option value="EFECTIVO">Efectivo</option>
+                      <option value="TRANSFERENCIA">Transferencia</option>
+                      <option value="TARJETA">Tarjeta</option>
+                    </select>
+                    <button
+                      type="button"
+                      (click)="liquidar(p, metodo.value)"
+                      [disabled]="procesandoId() === p.id"
+                      class="rounded bg-green-600 px-3 py-1 text-white whitespace-nowrap hover:bg-green-700 disabled:opacity-40"
+                    >Liquidar saldo</button>
+                  </div>
+                } @else if (p.estatus === 'APARTADO' && p.vencido) {
+                  <button
+                    type="button"
+                    (click)="liberar(p)"
+                    [disabled]="procesandoId() === p.id"
+                    class="rounded bg-red-600 px-3 py-1 text-white whitespace-nowrap hover:bg-red-700 disabled:opacity-40"
+                  >Liberar</button>
+                } @else if (p.estatus === 'EN_TRANSITO') {
+                  <button
+                    type="button"
+                    (click)="entregar(p)"
+                    [disabled]="procesandoId() === p.id"
+                    class="rounded bg-blue-600 px-3 py-1 text-white whitespace-nowrap hover:bg-blue-700 disabled:opacity-40"
+                  >Marcar entregado</button>
+                } @else {
+                  <span class="text-slate-400">—</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="9" class="px-4 py-6 text-center text-slate-500">No hay pedidos.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
