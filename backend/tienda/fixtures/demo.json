@@ -1,0 +1,38 @@
+[
+  {"model": "tienda.tela", "pk": 1, "fields": {"nombre": "Mezclilla 14 oz", "metros_por_rollo": 50, "ancho_m": "1.50", "peso_kg": "25.00", "precio_rollo": "3200.00", "stock_disponible": 14, "stock_apartado": 2, "color": "#1E3A8A"}},
+  {"model": "tienda.tela", "pk": 2, "fields": {"nombre": "Gabardina Stretch", "metros_por_rollo": 60, "ancho_m": "1.50", "peso_kg": "18.50", "precio_rollo": "2650.00", "stock_disponible": 9, "stock_apartado": 3, "color": "#78716C"}},
+  {"model": "tienda.tela", "pk": 3, "fields": {"nombre": "Popelina de Algodón", "metros_por_rollo": 80, "ancho_m": "1.45", "peso_kg": "12.00", "precio_rollo": "1800.00", "stock_disponible": 22, "stock_apartado": 3, "color": "#E7E5E4"}},
+  {"model": "tienda.tela", "pk": 4, "fields": {"nombre": "Lino Natural", "metros_por_rollo": 40, "ancho_m": "1.40", "peso_kg": "10.50", "precio_rollo": "3900.00", "stock_disponible": 4, "stock_apartado": 0, "color": "#D6C7A1"}},
+  {"model": "tienda.tela", "pk": 5, "fields": {"nombre": "Loneta Lisa", "metros_por_rollo": 50, "ancho_m": "1.60", "peso_kg": "22.00", "precio_rollo": "2400.00", "stock_disponible": 11, "stock_apartado": 2, "color": "#166534"}},
+  {"model": "tienda.tela", "pk": 6, "fields": {"nombre": "Satín Brillante", "metros_por_rollo": 70, "ancho_m": "1.50", "peso_kg": "9.80", "precio_rollo": "2100.00", "stock_disponible": 3, "stock_apartado": 3, "color": "#BE185D"}},
+
+  {"model": "tienda.cliente", "pk": 1, "fields": {"nombre": "Taller Costuras del Bajío", "telefono": "4771234567", "estado": "Jalisco"}},
+  {"model": "tienda.cliente", "pk": 2, "fields": {"nombre": "Confecciones del Norte", "telefono": "8112345678", "estado": "Nuevo León"}},
+  {"model": "tienda.cliente", "pk": 3, "fields": {"nombre": "Uniformes Peninsulares", "telefono": "9991234567", "estado": "Yucatán"}},
+  {"model": "tienda.cliente", "pk": 4, "fields": {"nombre": "Fábrica Textil del Centro", "telefono": "5512345678", "estado": "Ciudad de México"}},
+
+  {"model": "tienda.pedido", "pk": 1, "fields": {"folio": "TT-2026-0001", "cliente": 2, "tipo": "APARTADO", "estatus": "APARTADO", "metodo_envio": "PAQUETERIA", "descuento_pct": 0, "total": "12800.00", "saldo": "6400.00", "fecha": "2026-10-15T10:30:00-06:00"}},
+  {"model": "tienda.pedido", "pk": 2, "fields": {"folio": "TT-2026-0002", "cliente": 4, "tipo": "CONTADO", "estatus": "ENTREGADO", "metodo_envio": "PAQUETERIA", "descuento_pct": 10, "total": "25650.00", "saldo": "0.00", "fecha": "2026-10-28T12:00:00-06:00"}},
+  {"model": "tienda.pedido", "pk": 3, "fields": {"folio": "TT-2026-0003", "cliente": 3, "tipo": "APARTADO", "estatus": "EN_TRANSITO", "metodo_envio": "ENTREGA_DIRECTA", "descuento_pct": 0, "total": "11700.00", "saldo": "0.00", "fecha": "2026-11-03T09:15:00-06:00"}},
+  {"model": "tienda.pedido", "pk": 4, "fields": {"folio": "TT-2026-0004", "cliente": 1, "tipo": "APARTADO", "estatus": "APARTADO", "metodo_envio": "PAQUETERIA", "descuento_pct": 5, "total": "24225.00", "saldo": "12112.50", "fecha": "2026-11-06T11:00:00-06:00"}},
+  {"model": "tienda.pedido", "pk": 5, "fields": {"folio": "TT-2026-0005", "cliente": 2, "tipo": "CONTADO", "estatus": "EN_TRANSITO", "metodo_envio": "ESTANDAR", "descuento_pct": 0, "total": "25600.00", "saldo": "0.00", "fecha": "2026-11-18T13:45:00-06:00"}},
+  {"model": "tienda.pedido", "pk": 6, "fields": {"folio": "TT-2026-0006", "cliente": 4, "tipo": "APARTADO", "estatus": "APARTADO", "metodo_envio": "PAQUETERIA", "descuento_pct": 0, "total": "21600.00", "saldo": "10800.00", "fecha": "2026-11-25T10:00:00-06:00"}},
+
+  {"model": "tienda.detallepedido", "pk": 1, "fields": {"pedido": 1, "tela": 1, "rollos": 4, "rollos_enviados": 2, "precio_unitario": "3200.00"}},
+  {"model": "tienda.detallepedido", "pk": 2, "fields": {"pedido": 2, "tela": 3, "rollos": 10, "rollos_enviados": 10, "precio_unitario": "1800.00"}},
+  {"model": "tienda.detallepedido", "pk": 3, "fields": {"pedido": 2, "tela": 6, "rollos": 5, "rollos_enviados": 5, "precio_unitario": "2100.00"}},
+  {"model": "tienda.detallepedido", "pk": 4, "fields": {"pedido": 3, "tela": 4, "rollos": 3, "rollos_enviados": 3, "precio_unitario": "3900.00"}},
+  {"model": "tienda.detallepedido", "pk": 5, "fields": {"pedido": 4, "tela": 2, "rollos": 6, "rollos_enviados": 3, "precio_unitario": "2650.00"}},
+  {"model": "tienda.detallepedido", "pk": 6, "fields": {"pedido": 4, "tela": 5, "rollos": 4, "rollos_enviados": 2, "precio_unitario": "2400.00"}},
+  {"model": "tienda.detallepedido", "pk": 7, "fields": {"pedido": 5, "tela": 1, "rollos": 8, "rollos_enviados": 8, "precio_unitario": "3200.00"}},
+  {"model": "tienda.detallepedido", "pk": 8, "fields": {"pedido": 6, "tela": 6, "rollos": 6, "rollos_enviados": 3, "precio_unitario": "2100.00"}},
+  {"model": "tienda.detallepedido", "pk": 9, "fields": {"pedido": 6, "tela": 3, "rollos": 5, "rollos_enviados": 2, "precio_unitario": "1800.00"}},
+
+  {"model": "tienda.pago", "pk": 1, "fields": {"pedido": 1, "monto": "6400.00", "tipo": "ANTICIPO", "metodo": "TRANSFERENCIA", "fecha": "2026-10-15T10:30:00-06:00"}},
+  {"model": "tienda.pago", "pk": 2, "fields": {"pedido": 2, "monto": "25650.00", "tipo": "CONTADO", "metodo": "TARJETA", "fecha": "2026-10-28T12:00:00-06:00"}},
+  {"model": "tienda.pago", "pk": 3, "fields": {"pedido": 3, "monto": "5850.00", "tipo": "ANTICIPO", "metodo": "EFECTIVO", "fecha": "2026-11-03T09:15:00-06:00"}},
+  {"model": "tienda.pago", "pk": 4, "fields": {"pedido": 3, "monto": "5850.00", "tipo": "LIQUIDACION", "metodo": "TRANSFERENCIA", "fecha": "2026-11-20T17:30:00-06:00"}},
+  {"model": "tienda.pago", "pk": 5, "fields": {"pedido": 4, "monto": "12112.50", "tipo": "ANTICIPO", "metodo": "EFECTIVO", "fecha": "2026-11-06T11:00:00-06:00"}},
+  {"model": "tienda.pago", "pk": 6, "fields": {"pedido": 5, "monto": "25600.00", "tipo": "CONTADO", "metodo": "TRANSFERENCIA", "fecha": "2026-11-18T13:45:00-06:00"}},
+  {"model": "tienda.pago", "pk": 7, "fields": {"pedido": 6, "monto": "10800.00", "tipo": "ANTICIPO", "metodo": "TARJETA", "fecha": "2026-11-25T10:00:00-06:00"}}
+]
