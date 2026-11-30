@@ -83,20 +83,14 @@
 
             <p class="text-sm mt-4 mb-1">Descuento</p>
             <div class="flex flex-wrap items-center gap-2">
-                @for (d of descuentosR; track d) {
+                @for (d of descuentos; track d) {
                     <button type="button" (click)="descuentoPct.set(d)"
                         [class.bg-slate-800]="descuentoPct() === d" [class.text-white]="descuentoPct() === d"
                         class="px-3 py-1 border rounded text-sm">
                         {{ d === 0 ? 'Sin descuento' : '−' + d + ' %' }}
                     </button>
                 }
-                <label class="text-sm flex items-center gap-1">Otro
-                    <input type="number" min="0" max="100" step="1" [(ngModel)]="descuentoPct" class="w-16 border rounded px-2 py-1" /> %
-                </label>
             </div>
-            @if (!descuentoE()) {
-                <p class="text-xs text-red-600 mt-1">El descuento debe ser un número entero de 0 a 100.</p>
-            }
 
             <label class="block text-sm mt-4 mb-2">Método de envío
                 <select [(ngModel)]="metodoEnvio" class="mt-1 w-full border rounded px-2 py-1">
@@ -115,14 +109,14 @@
             </label>
 
             <div class="mt-4 p-3 bg-slate-50 border rounded text-sm space-y-1">
-                <div class="flex justify-between"><span>Subtotal</span><span>{{ total() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</span></div>
+                <div class="flex justify-between"><span>Subtotal</span><span>{{ subtotal() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</span></div>
                 <div class="flex justify-between"><span>Descuento</span><span>{{ descuentoPct() }} %</span></div>
-                <div class="flex justify-between font-bold"><span>Total</span><span>{{ totalConD() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</span></div>
+                <div class="flex justify-between font-bold"><span>Total</span><span>{{ total() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</span></div>
                 @if (tipoVenta() === 'APARTADO') {
                     <div class="flex justify-between"><span>Anticipo hoy (50 %)</span><span>{{ anticipo() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</span></div>
-                    <div class="flex justify-between"><span>Saldo por liquidar</span><span>{{ saldo() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</span></div>
+                    <div class="flex justify-between"><span>Saldo por liquidar</span><span>{{ total() - anticipo() | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</span></div>
                     <div class="flex justify-between"><span>Rollos que se envían</span><span>{{ rollosEnviados() }}</span></div>
-                    <div class="flex justify-between"><span>Rollos apartados (30 días)</span><span>{{ rollosApartados() }}</span></div>
+                    <div class="flex justify-between"><span>Rollos apartados (30 días)</span><span>{{ rollosTotales() - rollosEnviados() }}</span></div>
                 }
             </div>
 
@@ -130,7 +124,7 @@
                 <p class="mt-3 p-2 text-sm text-red-700 bg-red-50 border border-red-300 rounded">{{ errorCheckout() }}</p>
             }
 
-            <button type="button" (click)="registrarVenta()" [disabled]="!ventaValidada()"
+            <button type="button" (click)="registrarVenta()" [disabled]="!ventaValida()"
                 class="mt-4 w-full px-3 py-2 rounded bg-slate-800 text-white disabled:opacity-50">
                 {{ enviando() ? 'Generando folio...' : 'Confirmar venta' }}
             </button>

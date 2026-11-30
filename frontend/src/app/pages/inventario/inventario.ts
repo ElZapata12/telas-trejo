@@ -36,7 +36,7 @@ export class Inventario implements OnInit {
   }
 
   async cargar() {
-    this.cargando.set(true);
+    // cargando empieza en true y solo se usa en la primera carga: al recargar no se esconde la tabla
     this.error.set('');
     try {
       this.telas.set(await this.telasService.listar());
@@ -54,11 +54,9 @@ export class Inventario implements OnInit {
     this.guardandoId.set(tela.id);
     this.error.set('');
     try {
-      const actualizada = await this.telasService.ajustarStock(tela.id, nuevo);
-      // Reemplaza solo la tela que cambió, con lo que guardó el servidor
-      this.telas.update((lista) =>
-        lista.map((t) => (t.id === actualizada.id ? actualizada : t))
-      );
+      await this.telasService.ajustarStock(tela.id, nuevo);
+      // Vuelve a pedir la lista para mostrar lo que guardó el servidor
+      await this.cargar();
     } catch (e) {
       this.error.set(this.api.mensajeDeError(e));
     } finally {

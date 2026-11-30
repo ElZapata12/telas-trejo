@@ -1,9 +1,9 @@
 import { Injectable, signal } from '@angular/core';
-import { Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export type EstadoConexion = 'conectado' | 'reconectando' | 'desconectado';
 
+// Forma de los mensajes que manda el backend: { tipo, datos }
 export interface MensajeWs {
   tipo: string;
   datos: any;
@@ -12,78 +12,58 @@ export interface MensajeWs {
 @Injectable({ providedIn: 'root' })
 export class WebSocketService {
   private socket: WebSocket | null = null;
-  private cierreManual = false;
-  private reintento: ReturnType<typeof setTimeout> | null = null;
+  private cerradoPorUsuario = false;
 
-  private readonly estadoInterno = signal<EstadoConexion>('desconectado');
-  private readonly busInterno = new Subject<MensajeWs>();
+  // Lo lee el indicador de conexión del encabezado
+  estado = signal<EstadoConexion>('desconectado');
 
-  readonly estado = this.estadoInterno.asReadonly();
-  readonly mensajes$ = this.busInterno.asObservable();
+  // Último aviso que llegó del servidor; lo leen Avisos e Inventario
+  ultimoMensaje = signal<MensajeWs | null>(null);
 
-  conectar(): void {
-    if (
-      this.socket &&
-      (this.socket.readyState === WebSocket.OPEN ||
-        this.socket.readyState === WebSocket.CONNECTING)
-    ) {
-      return;
-    }
-    this.cierreManual = false;
-    this.cancelarReintento();
+  conectar() {
+    this.cerradoPorUsuario = false;
+    this.socket = new WebSocket(environment.wsUrl);
 
-    const conexion = new WebSocket(environment.wsUrl);
-    this.socket = conexion;
-
-    conexion.onopen = () => {
-      this.estadoInterno.set('conectado');
+    // 1. open: la conexión quedó lista
+    this.socket.onopen = () => {
+      this.estado.set('conectado');
     };
 
-    conexion.onmessage = (evento) => {
+    // 2. message: llegó un aviso en texto JSON
+    this.socket.onmessage = (evento) => {
       try {
-        this.busInterno.next(JSON.parse(evento.data));
-      } catch (err) {
-        console.error('JSON inválido:', err);
+        this.ultimoMensaje.set(JSON.parse(evento.data));
+      } catch {
+        console.error('Llegó un mensaje que no es JSON:', evento.data);
       }
     };
 
-    conexion.onerror = (err) => {
-      console.error('Error en la conexión:', err);
+    // 3. error: algo falló; después de un error siempre llega close
+    this.socket.onerror = () => {
+      console.error('Error en el WebSocket');
     };
 
-    conexion.onclose = () => {
-      if (this.socket !== conexion) return;
-
-      if (this.cierreManual) {
-        this.estadoInterno.set('desconectado');
+    // 4. close: si no lo cerramos nosotros, se reintenta en 3 segundos
+    this.socket.onclose = () => {
+      if (this.cerradoPorUsuario) {
+        this.estado.set('desconectado');
         return;
       }
-      this.estadoInterno.set('reconectando');
-      this.reintento = setTimeout(() => {
-        this.reintento = null;
-        this.conectar();
+      this.estado.set('reconectando');
+      setTimeout(() => {
+        if (!this.cerradoPorUsuario) {
+          this.conectar();
+        }
       }, 3000);
     };
   }
 
-  enviar(mensaje: MensajeWs): void {
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(mensaje));
-    }
-  }
-
-  desconectar(): void {
-    this.cierreManual = true;
-    this.cancelarReintento();
-    this.socket?.close();
-    this.socket = null;
-    this.estadoInterno.set('desconectado');
-  }
-
-  private cancelarReintento(): void {
-    if (this.reintento) {
-      clearTimeout(this.reintento);
-      this.reintento = null;
+  // Se llama al cerrar sesión (cuando se destruye el layout)
+  desconectar() {
+    this.cerradoPorUsuario = true;
+    this.ultimoMensaje.set(null);
+    if (this.socket) {
+      this.socket.close();
     }
   }
 }
