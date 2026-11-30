@@ -1,118 +1,114 @@
 import { Component, signal, computed, inject, effect } from '@angular/core';
-import { TelasService } from '../../core/telas.service';
-import { Tela, MetodoEnvio, MetodoPago, NuevaVenta, TipoPedido } from '../../core/modelos';
-import { ApiService } from '../../core/api.service';
-import { ItemCarrito, StorageService } from '../../core/storage.service';
-import { Estados } from '../../shared/estados';
 import { FormsModule } from '@angular/forms';
 import { CurrencyPipe } from '@angular/common';
-import { PedidosService } from '../../core/pedidos.service';
 import { Router } from '@angular/router';
+import { TelasService } from '../../core/telas.service';
+import { PedidosService } from '../../core/pedidos.service';
+import { ApiService } from '../../core/api.service';
+import { ItemCarrito, StorageService } from '../../core/storage.service';
+import { Tela, MetodoEnvio, MetodoPago, NuevaVenta, TipoPedido } from '../../core/modelos';
+import { Estados } from '../../shared/estados';
 
-
+// Redondea a 2 decimales igual que el backend (el medio centavo sube).
+// toFixed(4) quita el error de JavaScript: 275.275 * 100 da 27527.499999999996
 function redondear(valor: number): number {
-    return Math.round(Number((valor * 100).toFixed(4))) /100;
-  }
+  return Math.round(Number((valor * 100).toFixed(4))) / 100;
+}
+
 @Component({
   imports: [FormsModule, CurrencyPipe],
   selector: 'app-punto-venta',
   styleUrl: './punto-venta.css',
   templateUrl: './punto-venta.html',
-})  
-
+})
 export class PuntoVenta {
-
-  private telaS = inject(TelasService);
+  private telasService = inject(TelasService);
+  private pedidosService = inject(PedidosService);
+  private storage = inject(StorageService);
   private api = inject(ApiService);
-  private stor = inject(StorageService);
-  private pedidosS = inject(PedidosService);
-  private  router = inject(Router);
+  private router = inject(Router);
 
+  // Listas que usa el HTML
+  estados = Estados;
+  descuentos = [0, 10, 15];
+  envios: { valor: MetodoEnvio; texto: string }[] = [
+    { valor: 'PAQUETERIA', texto: 'Paquetería' },
+    { valor: 'ESTANDAR', texto: 'Estándar' },
+    { valor: 'ENTREGA_DIRECTA', texto: 'Entrega directa (Don Trejo)' },
+  ];
+  pagos: { valor: MetodoPago; texto: string }[] = [
+    { valor: 'EFECTIVO', texto: 'Efectivo' },
+    { valor: 'TRANSFERENCIA', texto: 'Transferencia' },
+    { valor: 'TARJETA', texto: 'Tarjeta' },
+  ];
+
+  // Catálogo
   telas = signal<Tela[]>([]);
   cargando = signal(true);
   error = signal('');
-  
+
+  // Carrito (también se guarda en SessionStorage)
   carrito = signal<ItemCarrito[]>([]);
-  total = computed(() => 
-    this.carrito().reduce((acc, it) => acc + it.precio_rollo * it.rollos, 0)
-  );
 
-  private readonly estados = Estados;
-
-  private readonly descuentosR = [0, 10, 15];
-
-  private readonly envios: { valor: MetodoEnvio; texto: string }[] = [
-    { valor: 'PAQUETERIA', texto: 'Paquetería' },
-    { valor: 'ESTANDAR', texto: 'Estándar'},
-    { valor: 'ENTREGA_DIRECTA', texto: 'Entrega directa (Don Trejo)'},
-  ];
-
-  private readonly pagos: { valor: MetodoPago; texto: string } [] = [
-    { valor: 'EFECTIVO', texto: 'Efectivo' },
-    { valor: 'TRANSFERENCIA', texto: 'Transferencia' },
-    { valor: 'TARJETA', texto: 'Tarjeta'}
-  ];
-
-  private readonly clienteGuardado = this.stor.leerDatosCliente();
-
+  // Datos del cliente: empiezan con lo guardado en SessionStorage
+  private clienteGuardado = this.storage.leerDatosCliente();
   clienteNombre = signal(this.clienteGuardado.nombre);
   clienteTelefono = signal(this.clienteGuardado.telefono);
   clienteEstado = signal(this.clienteGuardado.estado);
-  tipoVenta = signal<'CONTADO' | 'APARTADO'>('CONTADO');
-  descuentoPct = signal<number>(0);
-  metodoEnvio = signal<'PAQUETERIA' | 'ESTANDAR' | 'ENTREGA_DIRECTA'>('ESTANDAR');
-  metodoPago = signal<'EFECTIVO' | 'TRANSFERENCIA' | 'TARJETA'>('EFECTIVO');
+
+  // Opciones de la venta
+  tipoVenta = signal<TipoPedido>('CONTADO');
+  descuentoPct = signal(0);
+  metodoEnvio = signal<MetodoEnvio>('ESTANDAR');
+  metodoPago = signal<MetodoPago>('EFECTIVO');
 
   enviando = signal(false);
-  errorCheckout = signal<string | null>(null);
+  errorCheckout = signal('');
 
-  descuentoN = computed(() => {
-    const pct = Number(this.descuentoPct());
-    if (Number.isNaN(pct)) return 0;
-    return Math.min(100, Math.max(0, pct));
+  // ---- Resumen: se recalcula solo cuando cambia el carrito o el formulario
+  subtotal = computed(() =>
+    this.carrito().reduce((suma, item) => suma + item.precio_rollo * item.rollos, 0)
+  );
+
+  total = computed(() => redondear((this.subtotal() * (100 - this.descuentoPct())) / 100));
+
+  // Apartado: hoy se paga la mitad. Contado: se paga todo.
+  anticipo = computed(() => {
+    if (this.tipoVenta() === 'APARTADO') {
+      return redondear(this.total() / 2);
+    }
+    return this.total();
   });
 
-  descuentoE = computed(() => {
-    const d = this.descuentoPct();
-    return Number.isInteger(d) && d >= 0 && d <= 100;
+  rollosTotales = computed(() =>
+    this.carrito().reduce((suma, item) => suma + item.rollos, 0)
+  );
+
+  // Igual que el backend: en un apartado se envía la mitad de cada tela, redondeando hacia abajo
+  rollosEnviados = computed(() => {
+    if (this.tipoVenta() === 'CONTADO') {
+      return this.rollosTotales();
+    }
+    let enviados = 0;
+    for (const item of this.carrito()) {
+      enviados += Math.floor(item.rollos / 2);
+    }
+    return enviados;
   });
 
-  totalConD = computed(() => 
-    redondear((this.total() * (100 - this.descuentoN())) / 100)
-  );
-
-  anticipo = computed(() => 
-    this.tipoVenta() === 'APARTADO'
-      ? redondear(this.totalConD() / 2)
-      : this.totalConD()
-  );
-
-  saldo = computed(() => redondear(this.totalConD() - this.anticipo()));
-
-  rollosT = computed(() => 
-    this.carrito().reduce((acc, it) => acc + it.rollos, 0)
-  );
-
-  rollosEnviados = computed(() =>
-    this.tipoVenta() === 'APARTADO'
-      ? this.carrito().reduce((acc, it) => acc + Math.floor(it.rollos / 2), 0)
-      : this.rollosT()
-  );
-
-  rollosApartados = computed(() => this.rollosT() - this.rollosEnviados());
-
-  ventaValidada = computed(() =>
+  ventaValida = computed(() =>
     this.carrito().length > 0 &&
     this.clienteNombre().trim() !== '' &&
     /^\d{10}$/.test(this.clienteTelefono()) &&
     this.clienteEstado() !== '' &&
-    this.descuentoE() &&
     !this.enviando()
   );
 
   constructor() {
+    // Cada vez que cambia el nombre, el teléfono o el estado, se guardan en SessionStorage
+    // para que no se pierdan si se recarga la página (F5).
     effect(() => {
-      this.stor.guardarDatosCliente({
+      this.storage.guardarDatosCliente({
         nombre: this.clienteNombre(),
         telefono: this.clienteTelefono(),
         estado: this.clienteEstado(),
@@ -121,7 +117,7 @@ export class PuntoVenta {
   }
 
   async ngOnInit() {
-    this.carrito.set(this.stor.leerCarrito());
+    this.carrito.set(this.storage.leerCarrito());
     await this.cargar();
   }
 
@@ -129,7 +125,7 @@ export class PuntoVenta {
     this.cargando.set(true);
     this.error.set('');
     try {
-      this.telas.set(await this.telaS.listar());
+      this.telas.set(await this.telasService.listar());
     } catch (e) {
       this.error.set(this.api.mensajeDeError(e));
     } finally {
@@ -138,55 +134,48 @@ export class PuntoVenta {
   }
 
   agregarRollo(tela: Tela) {
-    const actual = this.carrito().find((x) => x.tela === tela.id);
-    const sig = actual
-      ? this.carrito().map((x) => 
-        x.tela  === tela.id && x.rollos < tela.stock_disponible 
-          ? { ...x, rollos: x.rollos + 1} 
-          : x
-        )
-      : tela.stock_disponible > 0
-      ? [...this.carrito(), 
-          { tela: tela.id, 
-            nombre: tela.nombre, 
-            precio_rollo: tela.precio_rollo, 
-            rollos: 1, 
-          },
-        ]
-      : this.carrito();
-    this.carrito.set(sig);
-    this.stor.guardarCarrito(this.carrito());
+    const item = this.carrito().find((x) => x.tela === tela.id);
+    if (item) {
+      // Ya está en el carrito: suma uno (cambiarCantidad no deja pasar del stock)
+      this.cambiarCantidad(tela.id, item.rollos + 1);
+    } else {
+      // Tela nueva: entra con 1 rollo
+      const nuevo: ItemCarrito = {
+        tela: tela.id,
+        nombre: tela.nombre,
+        precio_rollo: tela.precio_rollo,
+        rollos: 1,
+      };
+      this.carrito.set([...this.carrito(), nuevo]);
+      this.storage.guardarCarrito(this.carrito());
+    }
   }
 
   quitarRollo(id: number) {
     this.carrito.set(this.carrito().filter((x) => x.tela !== id));
-    this.stor.guardarCarrito(this.carrito());
+    this.storage.guardarCarrito(this.carrito());
   }
 
   cambiarCantidad(idTela: number, cantidad: number) {
-    const tela = this.telas().find((t) => t.id === idTela);
-    if (cantidad <= 0){
+    if (cantidad <= 0) {
       this.quitarRollo(idTela);
       return;
     }
-
+    const tela = this.telas().find((t) => t.id === idTela);
     if (!tela) return;
 
+    // No deja pedir más rollos de los disponibles
     const nuevaCantidad = Math.min(cantidad, tela.stock_disponible);
-
     this.carrito.set(
-      this.carrito().map((x) =>
-        x.tela === idTela ? { ...x, rollos: nuevaCantidad } : x
-      )
+      this.carrito().map((x) => (x.tela === idTela ? { ...x, rollos: nuevaCantidad } : x))
     );
-
-    this.stor.guardarCarrito(this.carrito());
+    this.storage.guardarCarrito(this.carrito());
   }
 
   async registrarVenta() {
-    if (!this.ventaValidada()) return;
+    if (!this.ventaValida()) return;
     this.enviando.set(true);
-    this.errorCheckout.set(null);
+    this.errorCheckout.set('');
 
     const venta: NuevaVenta = {
       cliente: {
@@ -194,29 +183,24 @@ export class PuntoVenta {
         telefono: this.clienteTelefono().trim(),
         estado: this.clienteEstado(),
       },
-      tipo:this.tipoVenta(),
+      tipo: this.tipoVenta(),
       metodo_envio: this.metodoEnvio(),
       metodo_pago: this.metodoPago(),
       descuento_pct: this.descuentoPct(),
-      detalles: this.carrito().map((it) => ({
-        tela: it.tela,
-        rollos: it.rollos,
-      })),
+      detalles: this.carrito().map((item) => ({ tela: item.tela, rollos: item.rollos })),
     };
 
     try {
-      const pedidos = await this.pedidosS.crear(venta);
-      this.stor.limpiarCarrito();
-      this.stor.limpiarDatosCliente();
+      const pedido = await this.pedidosService.crear(venta);
+      // La venta se guardó: se limpia lo que estaba en SessionStorage
+      this.storage.limpiarCarrito();
+      this.storage.limpiarDatosCliente();
       this.carrito.set([]);
-      await this.router.navigate(['/recibos'], {
-        queryParams: { folio: pedidos.folio },
-      });
+      await this.router.navigate(['/recibos'], { queryParams: { folio: pedido.folio } });
     } catch (e) {
       this.errorCheckout.set(this.api.mensajeDeError(e));
     } finally {
       this.enviando.set(false);
     }
   }
-
 }

@@ -24,7 +24,11 @@ export interface Cliente {
 }
 
 // Datos que se mandan para crear o editar un cliente (sin id)
-export type DatosCliente = Omit<Cliente, 'id'>;
+export interface DatosCliente {
+  nombre: string;
+  telefono: string;
+  estado: string;
+}
 
 export interface DetallePedido {
   id: number;
@@ -76,16 +80,4 @@ export interface NuevaVenta {
   metodo_pago: MetodoPago;
   descuento_pct: number;
   detalles: { tela: number; rollos: number }[];
-}
-
-export interface Resumen {
-  indicadores: {
-    ventas: number;
-    pedidos: number;
-    apartados_vigentes: number;
-    saldo_por_cobrar: number;
-  };
-  rollos_por_tela: { tela: string; rollos: number }[];
-  pedidos_por_estatus: { estatus: EstatusPedido; total: number }[];
-  ventas_por_estado: { estado: string; total: number }[];
 }
