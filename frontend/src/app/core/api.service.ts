@@ -17,8 +17,10 @@ export class ApiService {
     return `${this.base}/${ruta}`;
   }
 
-  // Agrega Authorization: Token <token> si hay sesión
-  private encabezados(): HttpHeaders {
+    // Agrega Authorization: Token <token> si hay sesión.
+  // login/ va sin token: es la ruta donde apenas se pide uno.
+  private encabezados(ruta: string): HttpHeaders {
+    if (ruta === 'login/') return new HttpHeaders();
     const token = this.storage.leerToken();
     return token
       ? new HttpHeaders({ Authorization: `Token ${token}` })
@@ -27,25 +29,25 @@ export class ApiService {
 
   async get<T>(ruta: string, params?: Record<string, string>): Promise<T> {
     return await firstValueFrom(
-      this.http.get<T>(this.url(ruta), { headers: this.encabezados(), params })
+      this.http.get<T>(this.url(ruta), { headers: this.encabezados(ruta), params })
     );
   }
 
   async post<T>(ruta: string, cuerpo: unknown = {}): Promise<T> {
     return await firstValueFrom(
-      this.http.post<T>(this.url(ruta), cuerpo, { headers: this.encabezados() })
+      this.http.post<T>(this.url(ruta), cuerpo, { headers: this.encabezados(ruta) })
     );
   }
 
   async put<T>(ruta: string, cuerpo: unknown): Promise<T> {
     return await firstValueFrom(
-      this.http.put<T>(this.url(ruta), cuerpo, { headers: this.encabezados() })
+      this.http.put<T>(this.url(ruta), cuerpo, { headers: this.encabezados(ruta) })
     );
   }
 
   async patch<T>(ruta: string, cuerpo: unknown): Promise<T> {
     return await firstValueFrom(
-      this.http.patch<T>(this.url(ruta), cuerpo, { headers: this.encabezados() })
+      this.http.patch<T>(this.url(ruta), cuerpo, { headers: this.encabezados(ruta) })
     );
   }
 
