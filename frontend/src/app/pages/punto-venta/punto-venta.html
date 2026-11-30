@@ -16,13 +16,18 @@
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="md:col-span-2">
-            <h2 class="text-lg font-semibold mb-3">Catalogo</h2>
+            <h2 class="text-lg font-semibold mb-3">Catálogo</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 @for (t of telas(); track t.id) {
                     <div class="border rounded-lg p-3 flex flex-col justify-between gap-2">
-                        {{ t.nombre }}, {{ t.precio_rollo }}, {{t.stock_disponible}}
-                        <button type="button" (click)="agregarRollo(t)" [disabled]="t.stock_disponible <= 0" class="mt-2 px-3 py-1 border rounded text-sm">
-                            Agregar Rollo
+                        <div class="flex items-center gap-2">
+                            <span class="h-6 w-6 shrink-0 rounded border" [style.background-color]="t.color"></span>
+                            <p class="font-semibold">{{ t.nombre }}</p>
+                        </div>
+                        <p class="text-sm">{{ t.precio_rollo | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} por rollo</p>
+                        <p class="text-sm text-slate-500">Rollos disponibles: {{ t.stock_disponible }}</p>
+                        <button type="button" (click)="agregarRollo(t)" [disabled]="t.stock_disponible <= 0" class="mt-2 px-3 py-1 border rounded text-sm disabled:opacity-50">
+                            Agregar rollo
                         </button>
                     </div>
                 }
@@ -30,19 +35,20 @@
         </div>
 
         <div class="border rounded-lg p-4 h-fit">
-            <h2 class="text-lg font-semibold mb-3"> Carritos </h2>
-            @for (id of carrito(); track id.tela) {
-                <div class="py-2 border-b flex items-center justify-between gap-2">
-                    <span>({{ id.nombre}}, {{id.precio_rollo}}, {{id.rollos }})</span>
-                    <button type="button" (click)="cambiarCantidad(id.tela, id.rollos + 1)" class="mt-2 px-3 py-1 border rounded text-sm justify-between">
-                        +
-                    </button>
-                    <button type="button" (click)="cambiarCantidad(id.tela, id.rollos - 1)" class="mt-2 px-3 py-1 border rounded text-sm  justify-between">
-                        -
-                    </button>
-                    <button type="button" (click)="quitarRollo(id.tela)" class="mt-2 px-3 py-1 border rounded text-sm">
-                        Quitar Rollo
-                    </button>
+            <h2 class="text-lg font-semibold mb-3">Carrito</h2>
+            @for (item of carrito(); track item.tela) {
+                <div class="py-2 border-b">
+                    <p class="font-medium">{{ item.nombre }}</p>
+                    <p class="text-sm text-slate-500">
+                        {{ item.precio_rollo | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }} por rollo ·
+                        Importe: {{ item.precio_rollo * item.rollos | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}
+                    </p>
+                    <div class="mt-2 flex items-center gap-2">
+                        <button type="button" (click)="cambiarCantidad(item.tela, item.rollos - 1)" class="px-3 py-1 border rounded text-sm">−</button>
+                        <span class="text-sm font-semibold">{{ item.rollos }}</span>
+                        <button type="button" (click)="cambiarCantidad(item.tela, item.rollos + 1)" class="px-3 py-1 border rounded text-sm">+</button>
+                        <button type="button" (click)="quitarRollo(item.tela)" class="ml-auto px-3 py-1 border rounded text-sm">Quitar</button>
+                    </div>
                 </div>
             }
 

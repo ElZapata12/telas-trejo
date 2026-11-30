@@ -1,4 +1,4 @@
-import { Component, signal, computed, inject } from '@angular/core';
+import { Component, signal, computed, inject, effect } from '@angular/core';
 import { TelasService } from '../../core/telas.service';
 import { Tela, MetodoEnvio, MetodoPago, NuevaVenta, TipoPedido } from '../../core/modelos';
 import { ApiService } from '../../core/api.service';
@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 
 
 function redondear(valor: number): number {
-    return Math.round(valor * 100) /100;
+    return Math.round(Number((valor * 100).toFixed(4))) /100;
   }
 @Component({
   imports: [FormsModule, CurrencyPipe],
@@ -42,8 +42,8 @@ export class PuntoVenta {
   private readonly descuentosR = [0, 10, 15];
 
   private readonly envios: { valor: MetodoEnvio; texto: string }[] = [
-    { valor: 'PAQUETERIA', texto: 'Paqueteria' },
-    { valor: 'ESTANDAR', texto: 'Estandar'},
+    { valor: 'PAQUETERIA', texto: 'Paquetería' },
+    { valor: 'ESTANDAR', texto: 'Estándar'},
     { valor: 'ENTREGA_DIRECTA', texto: 'Entrega directa (Don Trejo)'},
   ];
 
@@ -53,9 +53,11 @@ export class PuntoVenta {
     { valor: 'TARJETA', texto: 'Tarjeta'}
   ];
 
-  clienteNombre = signal('');
-  clienteTelefono = signal('');
-  clienteEstado = signal('Yucatán');
+  private readonly clienteGuardado = this.stor.leerDatosCliente();
+
+  clienteNombre = signal(this.clienteGuardado.nombre);
+  clienteTelefono = signal(this.clienteGuardado.telefono);
+  clienteEstado = signal(this.clienteGuardado.estado);
   tipoVenta = signal<'CONTADO' | 'APARTADO'>('CONTADO');
   descuentoPct = signal<number>(0);
   metodoEnvio = signal<'PAQUETERIA' | 'ESTANDAR' | 'ENTREGA_DIRECTA'>('ESTANDAR');
@@ -107,6 +109,16 @@ export class PuntoVenta {
     this.descuentoE() &&
     !this.enviando()
   );
+
+  constructor() {
+    effect(() => {
+      this.stor.guardarDatosCliente({
+        nombre: this.clienteNombre(),
+        telefono: this.clienteTelefono(),
+        estado: this.clienteEstado(),
+      });
+    });
+  }
 
   async ngOnInit() {
     this.carrito.set(this.stor.leerCarrito());
@@ -195,6 +207,7 @@ export class PuntoVenta {
     try {
       const pedidos = await this.pedidosS.crear(venta);
       this.stor.limpiarCarrito();
+      this.stor.limpiarDatosCliente();
       this.carrito.set([]);
       await this.router.navigate(['/recibos'], {
         queryParams: { folio: pedidos.folio },
