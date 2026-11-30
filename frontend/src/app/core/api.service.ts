@@ -17,7 +17,7 @@ export class ApiService {
     return `${this.base}/${ruta}`;
   }
 
-    // Agrega Authorization: Token <token> si hay sesión.
+  // Agrega Authorization: Token <token> si hay sesión.
   // login/ va sin token: es la ruta donde apenas se pide uno.
   private encabezados(ruta: string): HttpHeaders {
     if (ruta === 'login/') return new HttpHeaders();
@@ -59,7 +59,10 @@ export class ApiService {
       case 0:
         return 'No hay conexión con el servidor.';
       case 400:
-        return this.mensajeDe400(error.error);
+        // El backend manda { "detail": "..." } o el error de un campo, como { "telefono": ["..."] }
+        if (error.error?.detail) return error.error.detail;
+        if (error.error?.telefono) return error.error.telefono[0];
+        return 'Datos inválidos. Revisa la información.';
       case 401:
         this.storage.borrarToken();
         this.router.navigate(['/login']);
@@ -71,17 +74,5 @@ export class ApiService {
           ? 'Error del servidor. Intenta más tarde.'
           : 'Ocurrió un error inesperado.';
     }
-  }
-
-  // Usa "detail" o, si no hay, el primer error de campo: {"telefono": ["Ya existe..."]}
-  private mensajeDe400(cuerpo: unknown): string {
-    if (cuerpo && typeof cuerpo === 'object') {
-      const datos = cuerpo as Record<string, unknown>;
-      if (typeof datos['detail'] === 'string') return datos['detail'];
-      const primero = Object.values(datos)[0];
-      if (Array.isArray(primero) && typeof primero[0] === 'string') return primero[0];
-      if (typeof primero === 'string') return primero;
-    }
-    return 'Datos inválidos. Revisa la información.';
   }
 }

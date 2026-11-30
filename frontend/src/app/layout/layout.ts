@@ -5,6 +5,7 @@ import { RouterOutlet } from '@angular/router';
 import { Avisos } from '../shared/avisos/avisos';
 import { IndicadorConexion } from '../shared/indicador-conexion/indicador-conexion';
 import { WebSocketService } from '../core/websocket.service';
+import { AuthService } from '../core/auth.service';
 
 @Component({
   imports: [RouterLink, RouterLinkActive, RouterOutlet, Avisos, IndicadorConexion],
@@ -13,6 +14,13 @@ import { WebSocketService } from '../core/websocket.service';
   templateUrl: './layout.html',
 })
 export class Layout implements OnInit, OnDestroy {
+
+  private readonly auth = inject(AuthService);
+
+  cerrarSesion(): void {
+    this.auth.logout();
+  }
+
   private readonly ws = inject(WebSocketService);
   protected readonly menuAbierto = signal(false);
 

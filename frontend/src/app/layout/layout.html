@@ -92,13 +92,22 @@
     <header class="flex items-center justify-between p-4 border-b">
         <app-indicador-conexion />
         <app-avisos />
-        <button
-            type="button"
-            (click)="alternarMenu()"
-            class="md:hidden px-3 py-2 rounded border"
-        >
-            ☰
-        </button>
+        <div class="flex items-center gap-2">
+            <button 
+                type="button" 
+                (click)="cerrarSesion()" 
+                class="px-3 py-2 rounded border text-sm hover:bg-slate-100"
+            >
+                Cerrar Sesión
+            </button>
+            <button
+                type="button"
+                (click)="alternarMenu()"
+                class="md:hidden px-3 py-2 rounded border"
+            >
+                ☰
+            </button>
+        </div>
 
     </header>
 
