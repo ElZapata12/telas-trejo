@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { CookieService } from 'ngx-cookie-service';
 import { environment } from '../../environments/environment';
+import { DatosCliente } from './modelos';
 
 export interface Config {
     nombreTerminal: string;
@@ -24,6 +25,7 @@ export class StorageService {
     private readonly LLAVE_CONFIG ='tt_config';
     private readonly LLAVE_CARRITO = 'tt_carrito';
     private readonly LLAVE_TOKEN = 'tt_token';
+    private readonly LLAVE_CLIENTE = 'tt_cliente';
 
     private readonly CONFIG_DEFECTO: Config = {
         nombreTerminal: 'Terminal Mérida',
@@ -31,6 +33,30 @@ export class StorageService {
         umbralStockBajo: 5,
 
     };
+
+    private readonly CLIENTE_DEFECTO: DatosCliente = {
+        nombre: '',
+        telefono: '',
+        estado: 'Yucatán',
+    };
+
+    guardarDatosCliente(datos: DatosCliente): void {
+        sessionStorage.setItem(this.LLAVE_CLIENTE, JSON.stringify(datos));
+    }
+
+    leerDatosCliente(): DatosCliente {
+        const guardado = sessionStorage.getItem(this.LLAVE_CLIENTE);
+        if (!guardado) return { ...this.CLIENTE_DEFECTO };
+        try {
+            return { ...this.CLIENTE_DEFECTO, ...JSON.parse(guardado) };
+        } catch {
+            return { ...this.CLIENTE_DEFECTO };
+        }
+    }
+
+    limpiarDatosCliente(): void{
+        sessionStorage.removeItem(this.LLAVE_CLIENTE);
+    }
 
     //En este punto es donde agregamos los metodos de el 'loogeo' de cuenta. 
     //En este metodo configuramos tiempo que caduca sola en 1 día para no dejar la sesión abierta; viaja en Authorization entre Vercel y Render..
