@@ -11,13 +11,16 @@ import { Recibos } from './pages/recibos/recibos';
 import { Inventario } from './pages/inventario/inventario';
 import { RecuperarTicket } from './pages/recuperar-ticket/recuperar-ticket';
 import { Configuracion } from './pages/configuracion/configuracion';
+import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
     { path: 'login', component:  Login },
     {
         path: '',
         component: Layout,
+        canActivate: [authGuard],
         children: [
+                {path: '', redirectTo: 'resumen', pathMatch: 'full'},
                 { path: 'resumen', component: Resumen},
                 { path: 'punto-venta', component: PuntoVenta},
                 { path: 'pedidos', component: Pedidos},
@@ -32,6 +35,5 @@ export const routes: Routes = [
     },
 
     {path: '**', redirectTo: 'resumen' },
-    {path: '', redirectTo: 'resumen', pathMatch: 'full'}
 
 ];

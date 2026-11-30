@@ -16,4 +16,9 @@ class NotificacionesConsumer(AsyncWebsocketConsumer):
                 datos = json.loads(text_data)
             except json.JSONDecodeError:
                 datos = text_data
-            await self.send(text_data=json.dumps({"tipo": "eco", "datos": datos}))
+
+    async def notificacion(self, event):
+        await self.send(text_data=json.dumps({
+            "tipo": event["tipo"],
+            "datos": event["datos"],
+        }))
