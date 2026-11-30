@@ -1,4 +1,4 @@
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from django.db import transaction
 from django.utils import timezone
@@ -11,6 +11,9 @@ from .models import Cliente, DetallePedido, Pago, Pedido, Tela
 DIAS_APARTADO = 30
 CENTAVO = Decimal("0.01")
 
+def redondear(monto):
+    
+    return monto.quantize(CENTAVO, rounding=ROUND_HALF_UP)
 
 class ReglaDeNegocio(APIException):
     status_code = 400
@@ -180,8 +183,8 @@ class VentaSerializer(serializers.Serializer):
             )
             subtotal += tela.precio_rollo * rollos
 
-        total = (subtotal * (100 - pedido.descuento_pct) / 100).quantize(CENTAVO)
-        primer_pago = (total / 2).quantize(CENTAVO) if es_apartado else total
+        total = redondear(subtotal * (100 - pedido.descuento_pct) / 100)
+        primer_pago = redondear(total / 2) if es_apartado else total
 
         pedido.total = total
         pedido.saldo = total - primer_pago
