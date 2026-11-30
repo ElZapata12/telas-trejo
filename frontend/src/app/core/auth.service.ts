@@ -25,6 +25,8 @@ export class AuthService {
 
     logout(): void {
         this.storage.borrarToken();
+        this.storage.limpiarCarrito();
+        this.storage.limpiarDatosCliente();
         this.router.navigate(['/login']);
     }
 
