@@ -3,8 +3,9 @@ import { ActivatedRoute } from '@angular/router';
 import { PedidosService } from '../../core/pedidos.service';
 import { StorageService } from '../../core/storage.service';
 import { Pedido } from '../../core/modelos';
+import { CurrencyPipe} from '@angular/common'
 @Component({
-  imports: [],
+  imports: [CurrencyPipe],
   selector: 'app-recibos',
   styleUrl: './recibos.css',
   templateUrl: './recibos.html',
