@@ -44,7 +44,7 @@
         </thead>
         <tbody>
           @for (tela of telas(); track tela.id) {
-            <tr class="border-t">
+            <tr class="border-t" [class.bg-red-50]="tela.stock_disponible <= umbral">
               <td class="px-4 py-2">
                 <span class="inline-block h-6 w-6 rounded border" [style.background-color]="tela.color"></span>
               </td>
@@ -53,7 +53,12 @@
                 {{ tela.metros_por_rollo }} m · {{ tela.ancho_m }} m de ancho · {{ tela.peso_kg }} kg
               </td>
               <td class="px-4 py-2 text-right">{{ tela.precio_rollo | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</td>
-              <td class="px-4 py-2 text-center font-semibold">{{ tela.stock_disponible }}</td>
+              <td class="px-4 py-2 text-center font-semibold">
+                {{ tela.stock_disponible }}
+                @if (tela.stock_disponible <= umbral) {
+                  <span class="block text-xs font-normal text-red-600">Stock bajo</span>
+                }
+              </td>
               <td class="px-4 py-2 text-center">{{ tela.stock_apartado }}</td>
               <td class="px-4 py-2">
                 <div class="flex justify-center gap-2">
