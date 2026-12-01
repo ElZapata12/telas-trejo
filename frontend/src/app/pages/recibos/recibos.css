@@ -1,0 +1,13 @@
+@media print {
+    .no-print,
+    nav,
+    aside {
+        display: none !important;
+    }
+
+    .ticket {
+        border: none !important;
+        box-shadow: none !important;
+        width: 100% !important;
+    }
+}
