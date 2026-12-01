@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/api.service';
 import { ClientesService } from '../../core/clientes.service';
-import { Cliente, DatosCliente } from '../../core/modelos';
+import { Cliente } from '../../core/modelos';
 import { Estados } from '../../shared/estados';
 
 @Component({
@@ -12,98 +12,61 @@ import { Estados } from '../../shared/estados';
   templateUrl: './clientes.html',
 })
 export class Clientes implements OnInit {
-  private readonly clientesS = inject(ClientesService);
-  private readonly api = inject(ApiService);
+  private clientesService = inject(ClientesService);
+  private api = inject(ApiService);
 
-  protected readonly estados = Estados;
-  protected readonly clientes = signal<Cliente[]>([]);
-  protected readonly cargando = signal(true);
-  protected readonly guardando = signal(false);
-  protected readonly error = signal<string | null>(null);
-  protected readonly mensajeExito = signal<string | null>(null);
-  protected readonly editandoId = signal<number | null>(null);
+  // Lista de estados para el select
+  estados = Estados;
 
-  protected nombre = '';
-  protected telefono = '';
-  protected estado = Estados[0] ?? '';
+  // Tabla
+  clientes = signal<Cliente[]>([]);
+  cargando = signal(true);
+  error = signal('');
 
-  ngOnInit(): void {
-    void this.cargarClientes();
+  // Formulario de alta
+  nombre = signal('');
+  telefono = signal('');
+  estado = signal('Yucatán');
+  guardando = signal(false);
+  errorAlta = signal('');
+  mensaje = signal('');
+
+  async ngOnInit() {
+    await this.cargar();
   }
-  
-  async cargarClientes(): Promise<void> {
+
+  async cargar() {
     this.cargando.set(true);
-    this.error.set(null);
+    this.error.set('');
     try {
-      const lista = await  this.clientesS.listar();
-      this.clientes.set(lista);
+      this.clientes.set(await this.clientesService.listar());
     } catch (e) {
       this.error.set(this.api.mensajeDeError(e));
     } finally {
       this.cargando.set(false);
     }
   }
-    
-  protected iniciarEdicion(cliente: Cliente): void {
-    this.editandoId.set(cliente.id);
-    this.nombre = cliente.nombre;
-    this.telefono = cliente.telefono;
-    this.estado = cliente.estado;
-    this.error.set(null);
-    this.mensajeExito.set(null);
-  }
 
-  protected cancelarEdicion(): void {
-    this.editandoId.set(null);
-    this.limpiarCampos();
-    this.error.set(null);
-  }
-
-  async guardar(): Promise<void> {
-    const nombreCliente = this.nombre.trim();
-    const telefonoCliente = this.telefono.trim();
-
-    if (!nombreCliente || !telefonoCliente || !this.estado) {
-      this.error.set('Completa el nombre, el teléfono y el estado.');
-      return;
-    }
-
-    const datos: DatosCliente = {
-      nombre: nombreCliente,
-      telefono: telefonoCliente,
-      estado: this.estado,
-    };
-
+  async guardar() {
     this.guardando.set(true);
-    this.error.set(null);
-    this.mensajeExito.set(null);
-
+    this.errorAlta.set('');
+    this.mensaje.set('');
     try {
-      const idActual = this.editandoId();
-      if (idActual === null) {
-        const creado = await this.clientesS.crear(datos);
-        this.clientes.update((lista) => [creado, ...lista]);
-        this.mensajeExito.set('Cliente o taller registrado correctamente.');
-      } else {
-        const actualizado = await this.clientesS.actualizar(idActual, datos);
-        this.clientes.update((lista) =>
-          lista.map((item) => (item.id === idActual ? actualizado : item))
-        );
-        this.mensajeExito.set('Los datos han sido actualizados correctamente.');
-        this.editandoId.set(null);
-      }
-      this.limpiarCampos();
+      const nuevo = await this.clientesService.crear({
+        nombre: this.nombre().trim(),
+        telefono: this.telefono().trim(),
+        estado: this.estado(),
+      });
+      this.mensaje.set(`Se agregó a ${nuevo.nombre}`);
+      // Limpia el formulario y vuelve a pedir la lista
+      this.nombre.set('');
+      this.telefono.set('');
+      await this.cargar();
     } catch (e) {
-      this.error.set(this.api.mensajeDeError(e));
+      // Por ejemplo, 400 con "Ya existe un cliente con este teléfono."
+      this.errorAlta.set(this.api.mensajeDeError(e));
     } finally {
       this.guardando.set(false);
     }
   }
-
-  private limpiarCampos(): void {
-    this.nombre = '';
-    this.telefono = '';
-    this.estado = Estados[0] ?? '';
-  }
-
 }
