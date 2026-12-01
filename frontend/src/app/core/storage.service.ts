@@ -85,6 +85,11 @@ export class StorageService {
         localStorage.setItem(this.LLAVE_CONFIG, JSON.stringify(config));
     }
 
+    // Borra la configuracion guardada para regresar a los valores por defecto
+    borrarConfig(): void {
+        localStorage.removeItem(this.LLAVE_CONFIG);
+    }
+
     // Muestra la configuracion que definimos anteriormente como formato json
     leerConfig(): Config {
         const config = localStorage.getItem(this.LLAVE_CONFIG);
