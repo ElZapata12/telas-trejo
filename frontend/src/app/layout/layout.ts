@@ -1,7 +1,5 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { RouterLinkActive } from '@angular/router';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Avisos } from '../shared/avisos/avisos';
 import { IndicadorConexion } from '../shared/indicador-conexion/indicador-conexion';
 import { WebSocketService } from '../core/websocket.service';
@@ -14,16 +12,13 @@ import { AuthService } from '../core/auth.service';
   templateUrl: './layout.html',
 })
 export class Layout implements OnInit, OnDestroy {
+  private auth = inject(AuthService);
+  private ws = inject(WebSocketService);
 
-  private readonly auth = inject(AuthService);
+  // En celular el menú empieza cerrado y se abre con el botón ☰
+  menuAbierto = signal(false);
 
-  cerrarSesion(): void {
-    this.auth.logout();
-  }
-
-  private readonly ws = inject(WebSocketService);
-  protected readonly menuAbierto = signal(false);
-
+  // El layout solo existe con sesión iniciada: aquí se abre y se cierra el WebSocket
   ngOnInit(): void {
     this.ws.conectar();
   }
@@ -32,11 +27,15 @@ export class Layout implements OnInit, OnDestroy {
     this.ws.desconectar();
   }
 
-  protected alternarMenu(): void {
+  cerrarSesion(): void {
+    this.auth.logout();
+  }
+
+  alternarMenu(): void {
     this.menuAbierto.update((actual) => !actual);
   }
 
-  protected cerrarMenu(): void {
+  cerrarMenu(): void {
     this.menuAbierto.set(false);
   }
 }

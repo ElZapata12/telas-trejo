@@ -13,8 +13,4 @@ export class ClientesService {
   crear(datos: DatosCliente): Promise<Cliente> {
     return this.api.post<Cliente>('clientes/', datos);
   }
-
-  actualizar(id: number, datos: DatosCliente): Promise<Cliente> {
-    return this.api.put<Cliente>(`clientes/${id}/`, datos);
-  }
 }

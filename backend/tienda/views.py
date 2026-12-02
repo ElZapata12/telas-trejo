@@ -19,9 +19,9 @@ from .serializers import (
 )
 
 
+# GET /api/telas/ (lista) y PATCH /api/telas/<id>/ (ajustar el stock desde Inventario)
 class TelaViewSet(
     mixins.ListModelMixin,
-    mixins.RetrieveModelMixin,
     mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
@@ -29,32 +29,32 @@ class TelaViewSet(
     serializer_class = TelaSerializer
     http_method_names = ["get", "patch", "head", "options"]
 
-
-
-
+    # Después de guardar el ajuste se avisa por WebSocket para que Inventario se actualice en otros navegadores
     def perform_update(self, serializer):
-       tela = serializer.save()
-       notificar_stock(tela)
+        tela = serializer.save()
+        notificar_stock(tela)
 
 
+# GET /api/clientes/ (tabla) y POST /api/clientes/ (alta)
 class ClienteViewSet(
     mixins.ListModelMixin,
     mixins.CreateModelMixin,
-    mixins.UpdateModelMixin,
     viewsets.GenericViewSet,
 ):
     queryset = Cliente.objects.order_by("nombre")
     serializer_class = ClienteSerializer
 
 
+# GET /api/pagos/ (Finanzas); select_related trae el pedido y su cliente en la misma consulta
 class PagoViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
     queryset = Pago.objects.select_related("pedido__cliente").order_by("-fecha")
     serializer_class = PagoSerializer
 
 
+# GET /api/pedidos/?search=... (lista y búsqueda), POST /api/pedidos/ (vender)
+# y las acciones POST /api/pedidos/<id>/liquidar/, /liberar/ y /entregar/
 class PedidoViewSet(
     mixins.ListModelMixin,
-    mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,
     viewsets.GenericViewSet,
 ):
@@ -67,34 +67,39 @@ class PedidoViewSet(
     filter_backends = [filters.SearchFilter]
     search_fields = ["folio", "cliente__telefono", "cliente__nombre"]
 
+    # Regresa el pedido completo (cliente, detalles y pagos) para que el front vea cómo quedó
     def responder(self, pedido_id, codigo=status.HTTP_200_OK):
         pedido = self.get_queryset().get(pk=pedido_id)
         return Response(PedidoSerializer(pedido).data, status=codigo)
 
+    # Vender: VentaSerializer valida los datos y su create() guarda todo (ver serializers.py)
     def create(self, request, *args, **kwargs):
         entrada = VentaSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         pedido = entrada.save()
-        notificar("pedido_creado", {"folio": pedido.folio, "cliente": pedido.cliente.nombre, "total":float(pedido.total)})
+
+        # Avisos por WebSocket: el aviso de "Nuevo pedido" y el stock nuevo de cada tela
+        notificar("pedido_creado", {"folio": pedido.folio, "cliente": pedido.cliente.nombre, "total": float(pedido.total)})
         for detalle in pedido.detalles.all():
             notificar_stock(detalle.tela)
-        
+
         return self.responder(pedido.id, status.HTTP_201_CREATED)
 
+    # Liquidar un apartado: se paga el saldo y se envía la otra mitad de los rollos
     @action(detail=True, methods=["post"])
     def liquidar(self, request, pk=None):
         entrada = LiquidarSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
 
+        # transaction.atomic: o se guardan todos los cambios o ninguno
         with transaction.atomic():
             pedido = self.get_object()
-            pedido = Pedido.objects.select_for_update().get(pk=pedido.pk)  
             if pedido.estatus != "APARTADO" or esta_vencido(pedido):
                 raise ReglaDeNegocio("Solo se pueden liquidar apartados vigentes.")
 
             for detalle in pedido.detalles.all():
                 pendientes = detalle.rollos - detalle.rollos_enviados
-                tela = Tela.objects.select_for_update().get(pk=detalle.tela_id)
+                tela = detalle.tela
                 tela.stock_apartado -= pendientes
                 tela.save()
                 detalle.rollos_enviados = detalle.rollos
@@ -115,17 +120,17 @@ class PedidoViewSet(
 
         return self.responder(pedido.id)
 
+    # Liberar un apartado vencido (más de 30 días): los rollos que no se enviaron regresan a disponible
     @action(detail=True, methods=["post"])
     def liberar(self, request, pk=None):
         with transaction.atomic():
             pedido = self.get_object()
-            pedido = Pedido.objects.select_for_update().get(pk=pedido.pk)
             if pedido.estatus != "APARTADO" or not esta_vencido(pedido):
                 raise ReglaDeNegocio("Solo se pueden liberar apartados vencidos.")
 
             for detalle in pedido.detalles.all():
                 pendientes = detalle.rollos - detalle.rollos_enviados
-                tela = Tela.objects.select_for_update().get(pk=detalle.tela_id)
+                tela = detalle.tela
                 tela.stock_apartado -= pendientes
                 tela.stock_disponible += pendientes
                 tela.save()
@@ -138,6 +143,7 @@ class PedidoViewSet(
 
         return self.responder(pedido.id)
 
+    # Marcar entregado un pedido que va en tránsito
     @action(detail=True, methods=["post"])
     def entregar(self, request, pk=None):
         pedido = self.get_object()
@@ -180,4 +186,3 @@ def rastreo_publico(request, folio):
         "metodo_envio": pedido.metodo_envio,
         "ubicacion": ubicacion,
     })
-

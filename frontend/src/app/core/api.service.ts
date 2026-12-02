@@ -28,6 +28,8 @@ export class ApiService {
       : new HttpHeaders();
   }
 
+  // HttpClient regresa un Observable; firstValueFrom lo convierte en Promise para usar await.
+  // <T> es el tipo de dato que se espera (por ejemplo Tela[]), así cada servicio dice qué recibe.
   async get<T>(ruta: string, params?: Record<string, string>): Promise<T> {
     return await firstValueFrom(
       this.http.get<T>(this.url(ruta), { headers: this.encabezados(ruta), params })
@@ -40,18 +42,13 @@ export class ApiService {
     );
   }
 
-  async put<T>(ruta: string, cuerpo: unknown): Promise<T> {
-    return await firstValueFrom(
-      this.http.put<T>(this.url(ruta), cuerpo, { headers: this.encabezados(ruta) })
-    );
-  }
-
   async patch<T>(ruta: string, cuerpo: unknown): Promise<T> {
     return await firstValueFrom(
       this.http.patch<T>(this.url(ruta), cuerpo, { headers: this.encabezados(ruta) })
     );
   }
 
+  // Traduce el error de una petición a un mensaje para el usuario (lo usan todas las vistas en su catch)
   mensajeDeError(error: unknown): string {
     if (!(error instanceof HttpErrorResponse)) {
       return 'Ocurrió un error inesperado.';
