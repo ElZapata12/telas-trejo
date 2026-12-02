@@ -8,6 +8,7 @@ import { Pedido, Tela } from '../../core/modelos';
 
 // Registra todos los tipos de gráfica de Chart.js (barras, dona, etc.)
 Chart.register(...registerables);
+
 @Component({
   imports: [CurrencyPipe],
   selector: 'app-resumen',
@@ -27,7 +28,8 @@ export class Resumen implements AfterViewInit {
   totalVendido = signal(0);
   saldoPorCobrar = signal(0);
 
-   async ngAfterViewInit() {
+  // Se usa ngAfterViewInit porque aquí los <canvas> del HTML ya existen
+  async ngAfterViewInit() {
     try {
       const telas = await this.telasService.listar();
       const pedidos = await this.pedidosService.listar();
@@ -53,6 +55,7 @@ export class Resumen implements AfterViewInit {
     );
   }
 
+  // Gráfica 1 (barras): rollos disponibles y apartados de cada tela
   graficaTelas(telas: Tela[]) {
     new Chart('graficaTelas', {
       type: 'bar',
@@ -66,6 +69,7 @@ export class Resumen implements AfterViewInit {
     });
   }
 
+  // Gráfica 2 (dona): cuántos pedidos hay en cada estatus
   graficaEstatus(pedidos: Pedido[]) {
     const apartados = pedidos.filter((p) => p.estatus === 'APARTADO').length;
     const enTransito = pedidos.filter((p) => p.estatus === 'EN_TRANSITO').length;
@@ -81,6 +85,8 @@ export class Resumen implements AfterViewInit {
     });
   }
 
+  // Gráfica 3 (barras): total vendido por estado de la República.
+  // totales es un objeto donde la llave es el estado y el valor la suma: { 'Yucatán': 5300, ... }
   graficaEstados(pedidos: Pedido[]) {
     const totales: { [estado: string]: number } = {};
     for (const p of pedidos) {

@@ -15,28 +15,31 @@ import { ConsultarPedido } from './pages/consultar-pedido/consultar-pedido';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
-    { path: 'login', component:  Login },
-    // Pública (sin guard): el cliente consulta su pedido por folio
-    { path: 'consultar-pedido', component: ConsultarPedido },
-    {
-        path: '',
-        component: Layout,
-        canActivate: [authGuard],
-        children: [
-                {path: '', redirectTo: 'resumen', pathMatch: 'full'},
-                { path: 'resumen', component: Resumen},
-                { path: 'punto-venta', component: PuntoVenta},
-                { path: 'pedidos', component: Pedidos},
-                { path: 'clientes', component: Clientes},
-                { path: 'rastreo', component: Rastreo},
-                { path: 'finanzas', component: Finanzas},
-                { path: 'recibos', component: Recibos},
-                { path: 'inventario', component: Inventario},
-                { path: 'recuperar-ticket', component: RecuperarTicket},
-                { path: 'configuracion', component: Configuracion}
-        ],
-    },
+  // Públicas (sin guard)
+  { path: 'login', component: Login },
+  // El cliente consulta su pedido por folio
+  { path: 'consultar-pedido', component: ConsultarPedido },
 
-    {path: '**', redirectTo: 'resumen' },
+  // Privadas: el guard revisa la cookie antes de entrar; todas se pintan dentro del Layout (menú + encabezado)
+  {
+    path: '',
+    component: Layout,
+    canActivate: [authGuard],
+    children: [
+      { path: '', redirectTo: 'resumen', pathMatch: 'full' },
+      { path: 'resumen', component: Resumen },
+      { path: 'punto-venta', component: PuntoVenta },
+      { path: 'pedidos', component: Pedidos },
+      { path: 'clientes', component: Clientes },
+      { path: 'rastreo', component: Rastreo },
+      { path: 'finanzas', component: Finanzas },
+      { path: 'recibos', component: Recibos },
+      { path: 'inventario', component: Inventario },
+      { path: 'recuperar-ticket', component: RecuperarTicket },
+      { path: 'configuracion', component: Configuracion },
+    ],
+  },
 
+  // Cualquier otra URL manda a Resumen (y si no hay sesión, el guard manda al login)
+  { path: '**', redirectTo: 'resumen' },
 ];

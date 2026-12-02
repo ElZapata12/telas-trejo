@@ -11,10 +11,6 @@ export class PedidosService {
     return this.api.get<Pedido[]>('pedidos/', params);
   }
 
-  obtener(id: number): Promise<Pedido> {
-    return this.api.get<Pedido>(`pedidos/${id}/`);
-  }
-
   crear(venta: NuevaVenta): Promise<Pedido> {
     return this.api.post<Pedido>('pedidos/', venta);
   }
