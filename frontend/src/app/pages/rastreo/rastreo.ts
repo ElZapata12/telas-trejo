@@ -10,27 +10,30 @@ import * as L from 'leaflet';
 export class Rastreo implements AfterViewInit {
   // El mapa se guarda aquí para poder agregarle marcadores después
   mapa!: L.Map;
+
+  // Mi ubicación
   permiso = signal('Sin pedir');
   latitud = signal<number | null>(null);
   longitud = signal<number | null>(null);
   buscando = signal(false);
   error = signal('');
 
-   ngAfterViewInit() {
+  ngAfterViewInit() {
     // El div con id="mapa" ya existe: se crea el mapa centrado en México
     this.mapa = L.map('mapa').setView([23.6, -102.5], 5);
 
-     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // Imágenes (teselas) de OpenStreetMap; piden mostrar su atribución
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '© OpenStreetMap',
     }).addTo(this.mapa);
 
-     L.circleMarker([20.9674, -89.5926], { color: 'red' })
+    // Almacén de Mérida
+    L.circleMarker([20.9674, -89.5926], { color: 'red' })
       .addTo(this.mapa)
       .bindPopup('Almacén Telas Trejo · Mérida');
   }
 
-
-
+  // getCurrentPosition trabaja con callbacks; aquí se convierte en una Promise
   private obtenerPosicion(): Promise<GeolocationPosition> {
     return new Promise((resolve, reject) => {
       navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 });
@@ -45,7 +48,6 @@ export class Rastreo implements AfterViewInit {
 
     this.buscando.set(true);
     this.error.set('');
-
     try {
       const posicion = await this.obtenerPosicion();
       const lat = posicion.coords.latitude;
@@ -55,14 +57,12 @@ export class Rastreo implements AfterViewInit {
       this.longitud.set(lng);
       this.permiso.set('Concedido');
 
-
       L.circleMarker([lat, lng], { color: 'blue' })
         .addTo(this.mapa)
         .bindPopup('Estás aquí')
         .openPopup();
       this.mapa.setView([lat, lng], 13);
-
-      } catch (error: any) {
+    } catch (error: any) {
       switch (error.code) {
         case 1:
           this.permiso.set('Denegado');
@@ -81,13 +81,4 @@ export class Rastreo implements AfterViewInit {
       this.buscando.set(false);
     }
   }
-
 }
-
-
-
-
-
-
-
-

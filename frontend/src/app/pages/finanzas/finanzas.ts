@@ -48,6 +48,6 @@ export class Finanzas implements OnInit{
   textoTipo(tipo:string): string{
     if (tipo==='CONTADO')return 'Contado';
     if (tipo==='ANTICIPO')return 'Anticipo';
-    return 'Liquidacion';
+    return 'Liquidación';
   }
 }
