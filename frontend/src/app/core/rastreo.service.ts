@@ -6,12 +6,12 @@ import { ConsultaRastreo, Ubicacion } from './modelos';
 export class RastreoService {
   private api = inject(ApiService);
 
-  // El repartidor (con login) guarda su ubicación actual
+  //Metodo para guardar la ubicacion actual
   enviarUbicacion(latitud: number, longitud: number): Promise<Ubicacion> {
     return this.api.post<Ubicacion>('ubicacion/', { latitud, longitud });
   }
 
-  // El cliente (sin login) consulta su pedido por folio
+  // metodo para consultar su pedido.
   consultar(folio: string): Promise<ConsultaRastreo> {
     return this.api.get<ConsultaRastreo>(`rastreo/${folio}/`);
   }
