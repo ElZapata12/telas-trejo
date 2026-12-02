@@ -11,10 +11,13 @@ import { Recibos } from './pages/recibos/recibos';
 import { Inventario } from './pages/inventario/inventario';
 import { RecuperarTicket } from './pages/recuperar-ticket/recuperar-ticket';
 import { Configuracion } from './pages/configuracion/configuracion';
+import { ConsultarPedido } from './pages/consultar-pedido/consultar-pedido';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
     { path: 'login', component:  Login },
+    // Pública (sin guard): el cliente consulta su pedido por folio
+    { path: 'consultar-pedido', component: ConsultarPedido },
     {
         path: '',
         component: Layout,

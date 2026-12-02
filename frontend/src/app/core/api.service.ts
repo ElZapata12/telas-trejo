@@ -19,8 +19,9 @@ export class ApiService {
 
   // Agrega Authorization: Token <token> si hay sesión.
   // login/ va sin token: es la ruta donde apenas se pide uno.
+  // rastreo/ también: es la consulta pública del cliente.
   private encabezados(ruta: string): HttpHeaders {
-    if (ruta === 'login/') return new HttpHeaders();
+    if (ruta === 'login/' || ruta.startsWith('rastreo/')) return new HttpHeaders();
     const token = this.storage.leerToken();
     return token
       ? new HttpHeaders({ Authorization: `Token ${token}` })

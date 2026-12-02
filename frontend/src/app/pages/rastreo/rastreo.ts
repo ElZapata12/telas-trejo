@@ -1,5 +1,7 @@
-import { AfterViewInit, Component, signal } from '@angular/core';
+import { AfterViewInit, Component, inject, signal } from '@angular/core';
 import * as L from 'leaflet';
+import { ApiService } from '../../core/api.service';
+import { RastreoService } from '../../core/rastreo.service';
 
 @Component({
   imports: [],
@@ -8,6 +10,9 @@ import * as L from 'leaflet';
   templateUrl: './rastreo.html',
 })
 export class Rastreo implements AfterViewInit {
+  private rastreoService = inject(RastreoService);
+  private api = inject(ApiService);
+
   // El mapa se guarda aquí para poder agregarle marcadores después
   mapa!: L.Map;
 
@@ -17,6 +22,7 @@ export class Rastreo implements AfterViewInit {
   longitud = signal<number | null>(null);
   buscando = signal(false);
   error = signal('');
+  mensaje = signal('');
 
   ngAfterViewInit() {
     // El div con id="mapa" ya existe: se crea el mapa centrado en México
@@ -48,6 +54,7 @@ export class Rastreo implements AfterViewInit {
 
     this.buscando.set(true);
     this.error.set('');
+    this.mensaje.set('');
     try {
       const posicion = await this.obtenerPosicion();
       const lat = posicion.coords.latitude;
@@ -62,6 +69,10 @@ export class Rastreo implements AfterViewInit {
         .bindPopup('Estás aquí')
         .openPopup();
       this.mapa.setView([lat, lng], 13);
+
+      // Se guarda en la API para que el cliente la vea en "Consultar pedido"
+      await this.rastreoService.enviarUbicacion(lat, lng);
+      this.mensaje.set('Ubicación enviada. Los clientes con entrega directa en tránsito ya la pueden ver.');
     } catch (error: any) {
       switch (error.code) {
         case 1:
@@ -75,7 +86,8 @@ export class Rastreo implements AfterViewInit {
           this.error.set('Se agotó el tiempo para obtener tu ubicación. Intenta otra vez.');
           break;
         default:
-          this.error.set('Ocurrió un error al obtener tu ubicación.');
+          // No es un error de geolocalización (1, 2 o 3): falló el envío a la API
+          this.error.set(this.api.mensajeDeError(error));
       }
     } finally {
       this.buscando.set(false);

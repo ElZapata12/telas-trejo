@@ -6,7 +6,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import APIException
 from rest_framework.validators import UniqueValidator
 
-from .models import Cliente, DetallePedido, Pago, Pedido, Tela
+from .models import Cliente, DetallePedido, Pago, Pedido, Tela, Ubicacion
 
 DIAS_APARTADO = 30
 CENTAVO = Decimal("0.01")
@@ -202,3 +202,10 @@ class VentaSerializer(serializers.Serializer):
 
 class LiquidarSerializer(serializers.Serializer):
     metodo_pago = serializers.ChoiceField(choices=Pago.METODOS)
+
+
+class UbicacionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ubicacion
+        fields = ["latitud", "longitud", "fecha"]
+        read_only_fields = ["fecha"]
