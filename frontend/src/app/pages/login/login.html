@@ -1,34 +1,25 @@
-<div class="min-h-screen flex  items-center justify-center p-4">
+<div class="min-h-screen flex items-center justify-center p-4">
     <div class="w-full max-w-sm">
-        <h1>Telas Trejo</h1>
+        <h1 class="mb-1 text-2xl font-bold text-slate-800">Telas Trejo</h1>
+        <p class="mb-6 text-sm text-slate-500">Inicia sesión para entrar al sistema</p>
+
         <form (ngSubmit)="alEnviar(usuario.value, password.value)" class="w-full max-w-sm">
-            <input #usuario 
-            type="text" 
-            placeholder="Usuario"
-            class="w-full border rounded px-3 py-2 mb-3"
-            />
-            <input #password 
-            type="password"
-            placeholder="Contraseña"
-            class="w-full border rounded px-3 py-2 mb-3"
-            />
+            <input #usuario type="text" placeholder="Usuario" class="w-full border rounded px-3 py-2 mb-3" />
+            <input #password type="password" placeholder="Contraseña" class="w-full border rounded px-3 py-2 mb-3" />
 
             @if (error()) {
-                <p class="text-sm text-red-600">{{ error() }}</p>
+                <p class="mb-3 text-sm text-red-600">{{ error() }}</p>
             }
 
-            <button 
-            type="submit" 
-            [disabled]="cargando()" 
-            class="w-full py-2 rounded bg-slate-800 text-white disabled:opacity-50"
-            >
-
-            @if (cargando()) {
-                Entrando...
-            }@else{
-                Entrar
-            }
+            <button type="submit" [disabled]="cargando()" class="w-full py-2 rounded bg-slate-800 text-white disabled:opacity-50">
+                @if (cargando()) {
+                    Entrando...
+                } @else {
+                    Entrar
+                }
             </button>
         </form>
+
+        <a routerLink="/consultar-pedido" class="mt-4 block text-center text-sm text-blue-700 underline">¿Eres cliente? Consulta tu pedido</a>
     </div>
 </div>

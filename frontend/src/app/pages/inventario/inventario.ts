@@ -1,7 +1,9 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ApiService } from '../../core/api.service';
 import { TelasService } from '../../core/telas.service';
+import { WebSocketService } from '../../core/websocket.service';
+import { StorageService } from '../../core/storage.service';
 import { Tela } from '../../core/modelos';
 
 @Component({
@@ -13,11 +15,16 @@ import { Tela } from '../../core/modelos';
 export class Inventario implements OnInit {
   private telasService = inject(TelasService);
   private api = inject(ApiService);
+  private ws = inject(WebSocketService);
+  private storage = inject(StorageService);
 
   telas = signal<Tela[]>([]);
   cargando = signal(true);
   error = signal('');
   guardandoId = signal<number | null>(null);
+
+  // Umbral de stock bajo que se guarda en Configuración (LocalStorage)
+  umbral = this.storage.leerConfig().umbralStockBajo;
 
   // Indicadores: se recalculan solos cuando cambia telas()
   referencias = computed(() => this.telas().length);
@@ -30,6 +37,17 @@ export class Inventario implements OnInit {
   valorEstimado = computed(() =>
     this.telas().reduce((suma, t) => suma + t.stock_disponible * t.precio_rollo, 0)
   );
+
+  constructor() {
+    // Cada vez que llega un mensaje nuevo por el WebSocket:
+    // si es stock_actualizado, se vuelve a pedir la lista de telas
+    effect(() => {
+      const mensaje = this.ws.ultimoMensaje();
+      if (mensaje && mensaje.tipo === 'stock_actualizado') {
+        this.cargar();
+      }
+    });
+  }
 
   async ngOnInit() {
     await this.cargar();

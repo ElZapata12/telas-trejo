@@ -1,1 +1,68 @@
-<p>clientes works!</p>
+<section class="p-4 md:p-6 space-y-6">
+  <h1 class="text-2xl font-bold text-slate-800">Clientes y Talleres</h1>
+
+  <div class="rounded-lg bg-white p-4 shadow space-y-3 max-w-xl">
+    <h2 class="font-semibold">Nuevo cliente</h2>
+
+    <label class="block text-sm">Nombre o taller
+      <input type="text" [(ngModel)]="nombre" class="mt-1 w-full rounded border border-slate-300 px-3 py-2" />
+    </label>
+
+    <label class="block text-sm">Teléfono (10 dígitos)
+      <input type="tel" maxlength="10" [(ngModel)]="telefono" class="mt-1 w-full rounded border border-slate-300 px-3 py-2" />
+    </label>
+
+    <label class="block text-sm">Estado
+      <select [(ngModel)]="estado" class="mt-1 w-full rounded border border-slate-300 px-3 py-2">
+        @for (e of estados; track e) {
+          <option [value]="e">{{ e }}</option>
+        }
+      </select>
+    </label>
+
+    @if (errorAlta()) {
+      <p class="rounded border border-red-300 bg-red-50 p-2 text-sm text-red-700">{{ errorAlta() }}</p>
+    }
+    @if (mensaje()) {
+      <p class="text-sm text-green-700">{{ mensaje() }}</p>
+    }
+
+    <button type="button" (click)="guardar()" [disabled]="guardando()"
+      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50">
+      {{ guardando() ? 'Guardando…' : 'Guardar cliente' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="rounded border border-red-300 bg-red-50 p-3 text-red-700">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <p class="text-slate-500">Cargando clientes…</p>
+  } @else {
+    <div class="overflow-x-auto rounded-lg bg-white shadow">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-100 text-left text-slate-600">
+          <tr>
+            <th class="px-4 py-2">Nombre o taller</th>
+            <th class="px-4 py-2">Teléfono</th>
+            <th class="px-4 py-2">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of clientes(); track c.id) {
+            <tr class="border-t">
+              <td class="px-4 py-2 font-medium">{{ c.nombre }}</td>
+              <td class="px-4 py-2">{{ c.telefono }}</td>
+              <td class="px-4 py-2">{{ c.estado }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="3" class="px-4 py-6 text-center text-slate-500">Aún no hay clientes.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

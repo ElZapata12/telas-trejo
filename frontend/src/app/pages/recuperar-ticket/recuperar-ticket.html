@@ -1,1 +1,51 @@
-<p>recuperar-ticket works!</p>
+<section class="p-4 md:p-6 space-y-6">
+  <h1 class="text-2xl font-bold text-slate-800">Recuperar Ticket</h1>
+
+  <div class="flex gap-2">
+    <input #caja type="search" placeholder="Folio, teléfono o nombre del cliente" (keyup.enter)="buscar(caja.value)"
+      class="w-full max-w-md rounded border border-slate-300 px-3 py-2" />
+    <button type="button" (click)="buscar(caja.value)" [disabled]="buscando()"
+      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50">
+      {{ buscando() ? 'Buscando…' : 'Buscar' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="rounded border border-red-300 bg-red-50 p-3 text-red-700">{{ error() }}</div>
+  }
+
+  @if (consulta()) {
+    <div class="overflow-x-auto rounded-lg bg-white shadow">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-100 text-left text-slate-600">
+          <tr>
+            <th class="px-4 py-2">Folio</th>
+            <th class="px-4 py-2">Cliente</th>
+            <th class="px-4 py-2">Teléfono</th>
+            <th class="px-4 py-2">Fecha</th>
+            <th class="px-4 py-2 text-right">Total</th>
+            <th class="px-4 py-2"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of result(); track p.id) {
+            <tr class="border-t">
+              <td class="px-4 py-2 font-mono">{{ p.folio }}</td>
+              <td class="px-4 py-2">{{ p.cliente.nombre }}</td>
+              <td class="px-4 py-2">{{ p.cliente.telefono }}</td>
+              <td class="px-4 py-2 whitespace-nowrap">{{ p.fecha | date: 'dd/MM/yyyy' }}</td>
+              <td class="px-4 py-2 text-right">{{ p.total | currency: 'MXN' : 'symbol-narrow' : '1.2-2' }}</td>
+              <td class="px-4 py-2">
+                <a routerLink="/recibos" [queryParams]="{ folio: p.folio }" class="text-blue-700 underline">Ver ticket</a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="px-4 py-6 text-center text-slate-500">No se encontraron ventas.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

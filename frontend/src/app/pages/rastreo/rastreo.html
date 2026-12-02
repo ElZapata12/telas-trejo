@@ -1,1 +1,24 @@
-<p>rastreo works!</p>
+<section class="p-4 md:p-6 space-y-4">
+  <h1 class="text-2xl font-bold text-slate-800">Rastreo de entrega directa</h1>
+  <p class="text-sm text-slate-500">Actualiza tu ubicación mientras entregas pedidos. El cliente la ve en «Consultar pedido» con su folio.</p>
+
+  <div class="flex flex-wrap items-center gap-4 rounded-lg bg-white p-4 shadow">
+    <button type="button" (click)="miUbicacion()" [disabled]="buscando()"
+      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50">
+      {{ buscando() ? 'Enviando…' : 'Actualizar mi ubicación' }}
+    </button>
+    <p class="text-sm">Permiso: <b>{{ permiso() }}</b></p>
+    @if (latitud() !== null) {
+      <p class="text-sm">Latitud: <b>{{ latitud()?.toFixed(5) }}</b> · Longitud: <b>{{ longitud()?.toFixed(5) }}</b></p>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="rounded border border-red-300 bg-red-50 p-3 text-red-700">{{ error() }}</div>
+  }
+  @if (mensaje()) {
+    <p class="text-sm text-green-700">{{ mensaje() }}</p>
+  }
+
+  <div id="mapa" class="h-96 w-full rounded border"></div>
+</section>

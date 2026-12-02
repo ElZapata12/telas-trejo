@@ -23,7 +23,7 @@ export interface Cliente {
   estado: string;
 }
 
-// Datos que se mandan para crear o editar un cliente (sin id)
+//Datos para crear un cliente
 export interface DatosCliente {
   nombre: string;
   telefono: string;
@@ -39,7 +39,7 @@ export interface DetallePedido {
   precio_unitario: number;
 }
 
-// Pago tal como viene dentro de un pedido
+// Pago igualito a dentro de un pedido
 export interface PagoDePedido {
   id: number;
   monto: number;
@@ -48,7 +48,7 @@ export interface PagoDePedido {
   fecha: string;
 }
 
-// Pago tal como viene en GET /api/pagos/
+// Pago igualito a GET /api/pagos/
 export interface Pago extends PagoDePedido {
   pedido: number;
   folio: string;
@@ -72,7 +72,7 @@ export interface Pedido {
   pagos: PagoDePedido[];
 }
 
-// Cuerpo de POST /api/pedidos/
+// Cuerpo para crear pedido
 export interface NuevaVenta {
   cliente: DatosCliente;
   tipo: TipoPedido;
@@ -80,4 +80,19 @@ export interface NuevaVenta {
   metodo_pago: MetodoPago;
   descuento_pct: number;
   detalles: { tela: number; rollos: number }[];
+}
+
+// Ultima ubicacion del repartidor
+export interface Ubicacion {
+  latitud: number;
+  longitud: number;
+  fecha: string;
+}
+
+// get para consultar el rastreo
+export interface ConsultaRastreo {
+  folio: string;
+  estatus: EstatusPedido;
+  metodo_envio: MetodoEnvio;
+  ubicacion: Ubicacion | null;
 }

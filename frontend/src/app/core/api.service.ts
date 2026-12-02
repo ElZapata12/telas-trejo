@@ -12,21 +12,27 @@ export class ApiService {
   private router = inject(Router);
   private readonly base = environment.apiUrl;
 
-  // Arma la URL completa: 'telas/' -> http://localhost:8000/api/telas/
+  
+  //aqui se arma el url telas/
   private url(ruta: string): string {
     return `${this.base}/${ruta}`;
   }
 
-  // Agrega Authorization: Token <token> si hay sesión.
-  // login/ va sin token: es la ruta donde apenas se pide uno.
+  //Agrega la autorizacion si hay token
+  // login/ no necesita token, recien se pide
+  // rastreo/ tampoco necesita token, aqui es consulta del cliente
+
+
   private encabezados(ruta: string): HttpHeaders {
-    if (ruta === 'login/') return new HttpHeaders();
+    if (ruta === 'login/' || ruta.startsWith('rastreo/')) return new HttpHeaders();
     const token = this.storage.leerToken();
     return token
       ? new HttpHeaders({ Authorization: `Token ${token}` })
       : new HttpHeaders();
   }
 
+  // HttpClient retorna un Observable; el firstValueFrom convierte en promise para despues poder usar await
+  // get<T> es un tipo de dato que se espera, cada servicioo. dice que recibe
   async get<T>(ruta: string, params?: Record<string, string>): Promise<T> {
     return await firstValueFrom(
       this.http.get<T>(this.url(ruta), { headers: this.encabezados(ruta), params })
@@ -39,18 +45,13 @@ export class ApiService {
     );
   }
 
-  async put<T>(ruta: string, cuerpo: unknown): Promise<T> {
-    return await firstValueFrom(
-      this.http.put<T>(this.url(ruta), cuerpo, { headers: this.encabezados(ruta) })
-    );
-  }
-
   async patch<T>(ruta: string, cuerpo: unknown): Promise<T> {
     return await firstValueFrom(
       this.http.patch<T>(this.url(ruta), cuerpo, { headers: this.encabezados(ruta) })
     );
   }
 
+  //cambia el error de una peticion a un mensaje para el usuario (esta en todos los catch)
   mensajeDeError(error: unknown): string {
     if (!(error instanceof HttpErrorResponse)) {
       return 'Ocurrió un error inesperado.';
@@ -59,7 +60,6 @@ export class ApiService {
       case 0:
         return 'No hay conexión con el servidor.';
       case 400:
-        // El backend manda { "detail": "..." } o el error de un campo, como { "telefono": ["..."] }
         if (error.error?.detail) return error.error.detail;
         if (error.error?.telefono) return error.error.telefono[0];
         return 'Datos inválidos. Revisa la información.';

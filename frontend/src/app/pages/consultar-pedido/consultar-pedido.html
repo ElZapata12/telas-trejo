@@ -1,0 +1,45 @@
+<section class="mx-auto max-w-3xl p-4 md:p-6 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h1 class="text-2xl font-bold text-slate-800">Telas Trejo · Consulta tu pedido</h1>
+    <a routerLink="/login" class="text-sm text-blue-700 underline">Soy del equipo: iniciar sesión</a>
+  </div>
+  <p class="text-sm text-slate-500">Escribe el folio que viene en tu ticket, por ejemplo TT-2026-0001.</p>
+
+  <div class="flex gap-2">
+    <input #caja type="search" placeholder="Folio del pedido" (keyup.enter)="consultar(caja.value)"
+      class="w-full max-w-xs rounded border border-slate-300 px-3 py-2" />
+    <button type="button" (click)="consultar(caja.value)" [disabled]="buscando()"
+      class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700 disabled:opacity-50">
+      {{ buscando() ? 'Consultando…' : 'Consultar' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <div class="rounded border border-red-300 bg-red-50 p-3 text-red-700">{{ error() }}</div>
+  }
+
+  @if (resultado(); as r) {
+    <div class="rounded-lg bg-white p-4 shadow text-sm space-y-1">
+      <p><b>Folio:</b> {{ r.folio }}</p>
+
+      @if (r.metodo_envio !== 'ENTREGA_DIRECTA') {
+        <p>Consulta la ubicación actual de tu pedido por medio de la paquetería.</p>
+      } @else if (r.estatus === 'ENTREGADO') {
+        <p>Tu pedido ya fue entregado.</p>
+      } @else if (r.estatus === 'EXPIRADO') {
+        <p>Este apartado expiró.</p>
+      } @else if (r.ubicacion) {
+        <p class="font-semibold text-green-700">Tu pedido va en camino con nuestro repartidor.</p>
+        @if (r.estatus === 'APARTADO') {
+          <p>Va la primera mitad de tus rollos; la otra mitad se envía cuando liquides.</p>
+        }
+        <p class="text-slate-500">Última actualización: {{ r.ubicacion.fecha | date: 'dd/MM/yyyy HH:mm' }}</p>
+      } @else {
+        <p>Tu pedido va en camino. El repartidor todavía no comparte su ubicación.</p>
+      }
+    </div>
+  }
+
+  <!-- El mapa va fuera de cualquier @if: Leaflet necesita el div al crearse -->
+  <div id="mapa" class="h-96 w-full rounded border"></div>
+</section>

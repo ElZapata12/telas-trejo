@@ -1,1 +1,25 @@
-<p>configuracion works!</p>
+<section class="p-4 md:p-6 space-y-4 max-w-xl">
+    <h1 class="text-2xl font-bold text-slate-800">Configuración</h1>
+    <p class="text-sm text-slate-500">Se guarda en este navegador (LocalStorage) y se conserva aunque lo cierres.</p>
+
+    <label class="block text-sm">Nombre de la terminal
+        <input type="text" [(ngModel)]="nombreT" class="mt-1 w-full rounded border border-slate-300 px-3 py-2" />
+    </label>
+
+    <label class="block text-sm">Mensaje al pie del ticket
+        <input type="text" [(ngModel)]="mensajeTi" class="mt-1 w-full rounded border border-slate-300 px-3 py-2" />
+    </label>
+
+    <label class="block text-sm">Umbral de stock bajo (rollos)
+        <input type="number" min="0" [(ngModel)]="umbralStockB" class="mt-1 w-32 rounded border border-slate-300 px-3 py-2" />
+    </label>
+
+    <div class="flex gap-2">
+        <button type="button" (click)="guardar()" class="rounded bg-slate-800 px-4 py-2 text-white hover:bg-slate-700">Guardar</button>
+        <button type="button" (click)="restablecer()" class="rounded border border-slate-300 px-4 py-2 hover:bg-slate-100">Restablecer</button>
+    </div>
+
+    @if (mensaje()) {
+        <p class="text-sm text-green-700">{{ mensaje() }}</p>
+    }
+</section>

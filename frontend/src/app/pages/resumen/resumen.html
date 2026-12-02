@@ -1,1 +1,41 @@
-<p>resumen works!</p>
+<section class="p-4 md:p-6 space-y-6">
+   <h1 class="text-2xl font-bold text-slate-800">Resumen Operativo</h1>
+
+   @if (error()) {
+     <div class="rounded border border-red-300 bg-red-50 p-3 text-red-700">{{ error() }}</div>
+   }
+   @if (cargando()) {
+     <p class="text-slate-500">Cargando resumen…</p>
+   }
+
+   <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+     <div class="rounded-lg bg-white p-4 shadow">
+       <p class="text-sm text-slate-500">Pedidos</p>
+       <p class="text-2xl font-bold">{{ numeroPedidos() }}</p>
+     </div>
+     <div class="rounded-lg bg-white p-4 shadow">
+       <p class="text-sm text-slate-500">Total vendido</p>
+       <p class="text-2xl font-bold">{{ totalVendido() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+     </div>
+     <div class="rounded-lg bg-white p-4 shadow">
+       <p class="text-sm text-slate-500">Saldo por cobrar</p>
+       <p class="text-2xl font-bold">{{ saldoPorCobrar() | currency: 'MXN' : 'symbol-narrow' : '1.0-0' }}</p>
+     </div>
+   </div>
+
+   <!-- Los canvas van fuera de cualquier @if: Chart.js los necesita al dibujar -->
+   <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+     <div class="rounded-lg bg-white p-4 shadow">
+       <h2 class="mb-2 font-semibold">Rollos por tela</h2>
+       <canvas id="graficaTelas"></canvas>
+     </div>
+     <div class="rounded-lg bg-white p-4 shadow">
+       <h2 class="mb-2 font-semibold">Pedidos por estatus</h2>
+       <canvas id="graficaEstatus"></canvas>
+     </div>
+     <div class="rounded-lg bg-white p-4 shadow md:col-span-2">
+       <h2 class="mb-2 font-semibold">Ventas por estado</h2>
+       <canvas id="graficaEstados"></canvas>
+     </div>
+   </div>
+ </section>

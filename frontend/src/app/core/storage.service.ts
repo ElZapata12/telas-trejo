@@ -3,20 +3,19 @@ import { CookieService } from 'ngx-cookie-service';
 import { environment } from '../../environments/environment';
 import { DatosCliente } from './modelos';
 
+// Se guarda en LocalStorage en la parte de configuracion
 export interface Config {
     nombreTerminal: string;
     mensajeTicket: string;
     umbralStockBajo: number;
-
 }
 
-
-export interface ItemCarrito{
+// se guarda en Sessionstorage una linea del carrito POS
+export interface ItemCarrito {
     tela: number;
     nombre: string;
     precio_rollo: number;
     rollos: number;
-
 }
 
 @Injectable({ providedIn: 'root'})
@@ -31,7 +30,6 @@ export class StorageService {
         nombreTerminal: 'Terminal Mérida',
         mensajeTicket: 'Gracias por su compra en Telas Trejo',
         umbralStockBajo: 5,
-
     };
 
     private readonly CLIENTE_DEFECTO: DatosCliente = {
@@ -40,6 +38,7 @@ export class StorageService {
         estado: 'Yucatán',
     };
 
+    //Datos del cliente en POS se borran al cerrar la pestaña
     guardarDatosCliente(datos: DatosCliente): void {
         sessionStorage.setItem(this.LLAVE_CLIENTE, JSON.stringify(datos));
     }
@@ -58,8 +57,8 @@ export class StorageService {
         sessionStorage.removeItem(this.LLAVE_CLIENTE);
     }
 
-    //En este punto es donde agregamos los metodos de el 'loogeo' de cuenta. 
-    //En este metodo configuramos tiempo que caduca sola en 1 día para no dejar la sesión abierta; viaja en Authorization entre Vercel y Render..
+    //token en cookie de sesion, caduca en 1 dia, secure sirve para produccion 
+    // El token se va a render en el encabezado
     guardarToken(token: string): void {
         this.cookieService.set(this.LLAVE_TOKEN, token, {
             expires: 1,
@@ -68,41 +67,42 @@ export class StorageService {
             sameSite: 'Strict',
         });
     }
-
-    //En este se lee el inicio de sesion
+    // Recibe el token y si no hay token guard decide si lo deja pasar o no
     leerToken(): string {
         return this.cookieService.get(this.LLAVE_TOKEN);
     }
 
-    //Para este se revisa si el token sigue activo dentro de la cookie
     borrarToken(): void {
         this.cookieService.delete(this.LLAVE_TOKEN, '/');
     }
 
-    // Guardamos la configuracion desde un nuevo dispositivo  en el localstorage
-    // se agregan ahi por que son preferencias no sensibles.
+    // guardar config de la terminal de pago
     guardarConfig(config: Config): void {
         localStorage.setItem(this.LLAVE_CONFIG, JSON.stringify(config));
     }
 
-    // Muestra la configuracion que definimos anteriormente como formato json
+    // borrar la configuracion de la terminal
+    borrarConfig(): void {
+        localStorage.removeItem(this.LLAVE_CONFIG);
+    }
+
+    // Lee la configuracion en JSON, si no hay nada los valores son predet.
     leerConfig(): Config {
         const config = localStorage.getItem(this.LLAVE_CONFIG);
         if (!config) return { ...this.CONFIG_DEFECTO };
         try {
             return { ...this.CONFIG_DEFECTO, ...JSON.parse(config) };
-        } catch{
-            return{ ...this.CONFIG_DEFECTO };
+        } catch {
+            return { ...this.CONFIG_DEFECTO };
         }
     }
 
-    // En este se guardan los articulos que desemos dentro del carrito 
-    // incluso si este recarga la pagina
+   //Se guarda en local storage el carrito por si recarga pagina
     guardarCarrito(item: ItemCarrito[]): void {
         sessionStorage.setItem(this.LLAVE_CARRITO, JSON.stringify(item));
     }
 
-    // Revia lo guardado en el carrito mediante un arreglo
+    // regresa el carrito guardado o arreglo vacio
     leerCarrito(): ItemCarrito[] {
         const guardado = sessionStorage.getItem(this.LLAVE_CARRITO);
         if (!guardado) return [];
@@ -112,17 +112,10 @@ export class StorageService {
         } catch {
             return [];
         }
-
     }
 
-    // Vacia el carrito al cerrar la pestaña o cerrar sesion
+    //vacia el carrito al terminar compra o al cerrar sesion
     limpiarCarrito(): void {
         sessionStorage.removeItem(this.LLAVE_CARRITO);
     }
-
-
 }
-
-
-
-
