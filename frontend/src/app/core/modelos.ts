@@ -81,3 +81,18 @@ export interface NuevaVenta {
   descuento_pct: number;
   detalles: { tela: number; rollos: number }[];
 }
+
+// Última ubicación que guardó el repartidor
+export interface Ubicacion {
+  latitud: number;
+  longitud: number;
+  fecha: string;
+}
+
+// Respuesta de GET /api/rastreo/<folio>/ (consulta pública, sin datos personales)
+export interface ConsultaRastreo {
+  folio: string;
+  estatus: EstatusPedido;
+  metodo_envio: MetodoEnvio;
+  ubicacion: Ubicacion | null;
+}

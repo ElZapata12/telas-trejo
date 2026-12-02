@@ -90,3 +90,16 @@ class Pago(models.Model):
 
     def __str__(self):
         return f"{self.tipo} ${self.monto}"
+
+
+class Ubicacion(models.Model):
+    # Cada vez que el repartidor pulsa "Actualizar mi ubicación" se guarda un registro
+    latitud = models.FloatField()
+    longitud = models.FloatField()
+    fecha = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["-fecha"]
+
+    def __str__(self):
+        return f"{self.latitud}, {self.longitud}"

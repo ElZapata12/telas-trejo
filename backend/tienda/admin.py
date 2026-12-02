@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Cliente, DetallePedido, Pago, Pedido, Tela
+from .models import Cliente, DetallePedido, Pago, Pedido, Tela, Ubicacion
 
 
 @admin.register(Tela)
@@ -26,3 +26,8 @@ class DetallePedidoAdmin(admin.ModelAdmin):
 @admin.register(Pago)
 class PagoAdmin(admin.ModelAdmin):
     list_display = ["pedido", "tipo", "metodo", "monto", "fecha"]
+
+
+@admin.register(Ubicacion)
+class UbicacionAdmin(admin.ModelAdmin):
+    list_display = ["latitud", "longitud", "fecha"]

@@ -1,10 +1,11 @@
 from django.db import transaction
 from rest_framework import filters, mixins, status, viewsets
-from rest_framework.decorators import action
+from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .notificaciones import notificar, notificar_stock
 
-from .models import Cliente, Pago, Pedido, Tela
+from .models import Cliente, Pago, Pedido, Tela, Ubicacion
 from .serializers import (
     ClienteSerializer,
     LiquidarSerializer,
@@ -12,6 +13,7 @@ from .serializers import (
     PedidoSerializer,
     ReglaDeNegocio,
     TelaSerializer,
+    UbicacionSerializer,
     VentaSerializer,
     esta_vencido,
 )
@@ -146,4 +148,36 @@ class PedidoViewSet(
         pedido.save()
         return self.responder(pedido.id)
 
+
+# El repartidor (con login) manda su ubicación actual desde la vista Rastreo
+@api_view(["POST"])
+def guardar_ubicacion(request):
+    entrada = UbicacionSerializer(data=request.data)
+    entrada.is_valid(raise_exception=True)
+    entrada.save()
+    return Response(entrada.data, status=status.HTTP_201_CREATED)
+
+
+# Consulta pública del cliente por folio: no pide login y no regresa datos personales
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def rastreo_publico(request, folio):
+    pedido = Pedido.objects.filter(folio=folio).first()
+    if pedido is None:
+        return Response({"detail": "No existe un pedido con ese folio."}, status=status.HTTP_404_NOT_FOUND)
+
+    # Solo se comparte la ubicación si es entrega directa y el pedido va en camino:
+    # en tránsito, o apartado (en un apartado ya se envió la primera mitad de los rollos)
+    ubicacion = None
+    if pedido.metodo_envio == "ENTREGA_DIRECTA" and pedido.estatus in ["APARTADO", "EN_TRANSITO"]:
+        ultima = Ubicacion.objects.first()
+        if ultima is not None:
+            ubicacion = UbicacionSerializer(ultima).data
+
+    return Response({
+        "folio": pedido.folio,
+        "estatus": pedido.estatus,
+        "metodo_envio": pedido.metodo_envio,
+        "ubicacion": ubicacion,
+    })
 
