@@ -15,12 +15,11 @@ import { ConsultarPedido } from './pages/consultar-pedido/consultar-pedido';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
-  // Públicas (sin guard)
+  // Rutas publicas, login y consultar el pedido
   { path: 'login', component: Login },
-  // El cliente consulta su pedido por folio
   { path: 'consultar-pedido', component: ConsultarPedido },
 
-  // Privadas: el guard revisa la cookie antes de entrar; todas se pintan dentro del Layout (menú + encabezado)
+  // Rutas privadas, el Guard revisa la cookie antes de entrar; todas en el layout 
   {
     path: '',
     component: Layout,
@@ -40,6 +39,6 @@ export const routes: Routes = [
     ],
   },
 
-  // Cualquier otra URL manda a Resumen (y si no hay sesión, el guard manda al login)
+  //si no hay sesion cualquiera se manda a login
   { path: '**', redirectTo: 'resumen' },
 ];

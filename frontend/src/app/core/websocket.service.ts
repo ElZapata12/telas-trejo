@@ -3,7 +3,7 @@ import { environment } from '../../environments/environment';
 
 export type EstadoConexion = 'conectado' | 'reconectando' | 'desconectado';
 
-// Forma de los mensajes que manda el backend: { tipo, datos }
+//Forma de mensajes mandados por backend
 export interface MensajeWs {
   tipo: string;
   datos: any;
@@ -13,11 +13,10 @@ export interface MensajeWs {
 export class WebSocketService {
   private socket: WebSocket | null = null;
   private cerradoPorUsuario = false;
-
-  // Lo lee el indicador de conexión del encabezado
+  //checa los indicadores de conexion del encabezado
   estado = signal<EstadoConexion>('desconectado');
 
-  // Último aviso que llegó del servidor; lo leen Avisos e Inventario
+  //checa el ultimo mensaje enviado por el servidor
   ultimoMensaje = signal<MensajeWs | null>(null);
 
   conectar() {
@@ -29,7 +28,7 @@ export class WebSocketService {
       this.estado.set('conectado');
     };
 
-    // 2. message: llegó un aviso en texto JSON
+    // 2. message: llegó un JSON
     this.socket.onmessage = (evento) => {
       try {
         this.ultimoMensaje.set(JSON.parse(evento.data));
@@ -38,12 +37,12 @@ export class WebSocketService {
       }
     };
 
-    // 3. error: algo falló; después de un error siempre llega close
+    // 3. error: algo fallo y despues close
     this.socket.onerror = () => {
       console.error('Error en el WebSocket');
     };
 
-    // 4. close: si no lo cerramos nosotros, se reintenta en 3 segundos
+    // 4. se cierra para que no se reintente cada rato.
     this.socket.onclose = () => {
       if (this.cerradoPorUsuario) {
         this.estado.set('desconectado');
@@ -58,7 +57,7 @@ export class WebSocketService {
     };
   }
 
-  // Se llama al cerrar sesión (cuando se destruye el layout)
+  // es para cerrar la sesion, cuando se cierra el layout
   desconectar() {
     this.cerradoPorUsuario = true;
     this.ultimoMensaje.set(null);

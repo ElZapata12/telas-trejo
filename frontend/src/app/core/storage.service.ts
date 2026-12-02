@@ -3,14 +3,14 @@ import { CookieService } from 'ngx-cookie-service';
 import { environment } from '../../environments/environment';
 import { DatosCliente } from './modelos';
 
-// Lo que se guarda en LocalStorage desde Configuración
+// Se guarda en LocalStorage en la parte de configuracion
 export interface Config {
     nombreTerminal: string;
     mensajeTicket: string;
     umbralStockBajo: number;
 }
 
-// Una línea del carrito del Punto de Venta (se guarda en SessionStorage)
+// se guarda en Sessionstorage una linea del carrito POS
 export interface ItemCarrito {
     tela: number;
     nombre: string;
@@ -38,8 +38,7 @@ export class StorageService {
         estado: 'Yucatán',
     };
 
-    // ---------- SessionStorage: datos del cliente del Punto de Venta ----------
-    // Sobreviven a F5 y se borran solos al cerrar la pestaña
+    //Datos del cliente en POS se borran al cerrar la pestaña
     guardarDatosCliente(datos: DatosCliente): void {
         sessionStorage.setItem(this.LLAVE_CLIENTE, JSON.stringify(datos));
     }
@@ -58,10 +57,8 @@ export class StorageService {
         sessionStorage.removeItem(this.LLAVE_CLIENTE);
     }
 
-    // ---------- Cookie: el token de la sesión ----------
-    // La cookie caduca sola en 1 día para no dejar la sesión abierta.
-    // secure: solo viaja por HTTPS en producción · sameSite Strict: no se manda desde otros sitios.
-    // El token viaja a Render en el encabezado Authorization (lo agrega ApiService).
+    //token en cookie de sesion, caduca en 1 dia, secure sirve para produccion 
+    // El token se va a render en el encabezado
     guardarToken(token: string): void {
         this.cookieService.set(this.LLAVE_TOKEN, token, {
             expires: 1,
@@ -70,30 +67,26 @@ export class StorageService {
             sameSite: 'Strict',
         });
     }
-
-    // Regresa el token, o '' si no hay sesión (así sabe el guard si dejarte pasar)
+    // Recibe el token y si no hay token guard decide si lo deja pasar o no
     leerToken(): string {
         return this.cookieService.get(this.LLAVE_TOKEN);
     }
 
-    // Borra la cookie al cerrar sesión o cuando la API responde 401
     borrarToken(): void {
         this.cookieService.delete(this.LLAVE_TOKEN, '/');
     }
 
-    // ---------- LocalStorage: la configuración de la terminal ----------
-    // Va en LocalStorage porque son preferencias no sensibles que deben seguir ahí aunque se cierre el navegador
+    // guardar config de la terminal de pago
     guardarConfig(config: Config): void {
         localStorage.setItem(this.LLAVE_CONFIG, JSON.stringify(config));
     }
 
-    // Borra la configuracion guardada para regresar a los valores por defecto
+    // borrar la configuracion de la terminal
     borrarConfig(): void {
         localStorage.removeItem(this.LLAVE_CONFIG);
     }
 
-    // Lee la configuración guardada (texto JSON); si no hay, regresa los valores por defecto.
-    // { ...defecto, ...guardado }: si al JSON le falta algún campo, se usa el de por defecto
+    // Lee la configuracion en JSON, si no hay nada los valores son predet.
     leerConfig(): Config {
         const config = localStorage.getItem(this.LLAVE_CONFIG);
         if (!config) return { ...this.CONFIG_DEFECTO };
@@ -104,13 +97,12 @@ export class StorageService {
         }
     }
 
-    // ---------- SessionStorage: el carrito ----------
-    // Se guarda en cada cambio para que no se pierda si se recarga la página
+   //Se guarda en local storage el carrito por si recarga pagina
     guardarCarrito(item: ItemCarrito[]): void {
         sessionStorage.setItem(this.LLAVE_CARRITO, JSON.stringify(item));
     }
 
-    // Regresa el carrito guardado; si no hay o el texto no es un arreglo válido, regresa []
+    // regresa el carrito guardado o arreglo vacio
     leerCarrito(): ItemCarrito[] {
         const guardado = sessionStorage.getItem(this.LLAVE_CARRITO);
         if (!guardado) return [];
@@ -122,7 +114,7 @@ export class StorageService {
         }
     }
 
-    // Vacía el carrito después de vender o al cerrar sesión
+    //vacia el carrito al terminar compra o al cerrar sesion
     limpiarCarrito(): void {
         sessionStorage.removeItem(this.LLAVE_CARRITO);
     }
