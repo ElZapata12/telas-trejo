@@ -35,6 +35,4 @@ export class RecuperarTicket {
       this.buscando.set(false);
     }
   }
-  
-
 }
